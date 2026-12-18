@@ -12,6 +12,84 @@
 // Globals must come before any USE or BLOCK (icbm-mod.com ch15, "Variables").
 // Saved text values longer than ~100 characters can't be read back (in-game test,
 // 2026-12-18), so counters are ints.
+// Phase 2 loss counters, one per type (list and grouping in Maps/Events/CasualtyTracker.txt).
+// Names are part of every save: don't rename them.
+def int CT_L_Fighter = 0
+def int CT_L_Attack = 0
+def int CT_L_Interceptor = 0
+def int CT_L_Bomber = 0
+def int CT_L_High_Speed_Bomber = 0
+def int CT_L_AWACS = 0
+def int CT_L_Naval_AWACS = 0
+def int CT_L_Maritime_Patrol_Aircraft = 0
+def int CT_L_Spy_Plane = 0
+def int CT_L_Navy_Helicopter = 0
+def int CT_L_Spec_Ops_Team = 0
+def int CT_L_Spec_Ops_Helicopter = 0
+def int CT_L_SOF_Aircraft = 0
+def int CT_L_Attack_Helicopter = 0
+def int CT_L_Carrier = 0
+def int CT_L_Submarine = 0
+def int CT_L_SSGN = 0
+def int CT_L_SSBN = 0
+def int CT_L_Destroyer = 0
+def int CT_L_Cruiser = 0
+def int CT_L_Coastal = 0
+def int CT_L_Mobile_MRBM = 0
+def int CT_L_Mobile_ICBM = 0
+def int CT_L_Mobile_SRBM = 0
+def int CT_L_Mobile_SW_Radar = 0
+def int CT_L_AA_Site_Old = 0
+def int CT_L_MOBILE_SAM = 0
+def int CT_L_Terminal_ABM = 0
+def int CT_L_Mobile_ABM_Laser = 0
+def int CT_L_EW_MOBILE = 0
+def int CT_L_EW_Aircraft = 0
+def int CT_L_Army_Division = 0
+def int CT_L_Combat_Engineers = 0
+def int CT_L_Bomb_Truck = 0
+def int CT_L_Heavy_Bomb_Truck = 0
+def int CT_L_Air_Transport = 0
+def int CT_L_Landing_Ship = 0
+def int CT_L_Resupply_Ship = 0
+def int CT_L_Satellite_Jammer = 0
+def int CT_L_Space_Shuttle = 0
+def int CT_L_Satellite = 0
+def int CT_L_Early_Warning_Satellite = 0
+def int CT_L_Kinetic_Strike_Satellite = 0
+def int CT_L_Laser_Defence_Satellite = 0
+def int CT_L_Hunter_Killer_Satellite = 0
+def int CT_L_Countervalue_Laser_Satellite = 0
+def int CT_L_Airport = 0
+def int CT_L_Army_Base = 0
+def int CT_L_Central_Command_Bunker = 0
+def int CT_L_Cyber_Warfare_Center = 0
+def int CT_L_Forward_Operating_Base = 0
+def int CT_L_Improvised_Airbase = 0
+def int CT_L_Intelligence_Center = 0
+def int CT_L_Naval_Airport = 0
+def int CT_L_Research_Center = 0
+def int CT_L_Specialized_Airport = 0
+def int CT_L_Tactical_Airbase = 0
+def int CT_L_Fixed_Coastal_Gun = 0
+def int CT_L_SRBM_Site = 0
+def int CT_L_ICBM_Launchpad = 0
+def int CT_L_Missile_Silo = 0
+def int CT_L_Fixed_LW_radar = 0
+def int CT_L_Over_Horizon_radar = 0
+def int CT_L_Space_radar = 0
+def int CT_L_SAM_site = 0
+def int CT_L_ABM_Site = 0
+def int CT_L_Laser_Defence_Complex = 0
+def int CT_L_Security_Checkpoint = 0
+def int CT_L_Naval_Monitoring_Station = 0
+def int CT_L_Space_Operations_Center = 0
+def int CT_L_Satellite_Relay_Station = 0
+def int CT_CitiesLost = 0     // VirtualCity, its own category (D4)
+def int CT_L_Other = 0        // any type not listed
+def string CT_LastOther = ""  // TEMPORARY debug: last type counted as Other
+def int CT_UnitsLost = 0      // total of the unit counters
+def int CT_BuildingsLost = 0  // total of the building counters
 
 USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"
@@ -21,5 +99,6 @@ FOR AI
 
 FOR BOTH
   CT_Skeleton()
+  CT_LossSetup()
 
 END

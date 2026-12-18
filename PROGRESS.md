@@ -1,18 +1,13 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2, step 2.2 (temporary probe P8) TESTED (2026-12-18): PASS, on a sample of one.** Steps 2.1 and 2.2 done. P8 is still installed; removing it comes before step 2.3, on the developer's go-ahead. Plan: `PHASE2_PLAN.md`, approved as written (D8-D10 recorded in CLAUDE.md).
+**Phase 2, step 2.3 (per-type loss counters + test display) implemented and reviewed; AWAITING the developer's in-game test (2026-12-18).** Steps 2.1 and 2.2 done; P8 removed (33a499e). Plan: `PHASE2_PLAN.md` (D8-D10 in CLAUDE.md).
 
-- Step 2.2 added `Maps/Events/CasualtyTracker_P8.txt` plus, in all 10 faction files, the TEMPORARY globals CT_P8Seen/CT_P8Hit, a USE line and a `CT_P8Setup()` call under FOR BOTH. PASS if CT_P8Hit == CT_P8Seen > 0 in the save. 0/0 is inconclusive (no entrenched/mobile army was lost). Self-review plus 1 independent review round: no bugs; added two citation comments.
-- Saves made with P8 installed will not load once P8 is removed (throwaway games).
-- **P8 result (SAVE1 Conquest, SAVE2 = SAVE1 reloaded, both load):** `PRINCIPAL_TYPE(unit)` as a function parses (no load error). North America: CT_P8Seen = 1, CT_P8Hit = 1 (PASS). The other 9 factions: 0/0. SAVE2 holds the same values.
-  - Save format note: a zero int is written as `1 int CT_P8Seen` with no `= 0`.
-  - The developer saw plenty of army losses on all sides, "including moving and entrenched armies", yet only 1 loss was an `Army_Entrenched`/`Army_Mobile_Mode` type. Likely reason [ASSUMPTION]: an army that is simply moving is in its normal `Army_Division` state (Speed 30, Units.txt:5508); `Army_Mobile_Mode` is a separate mobilized state, and entrenching takes 60 s standing still (Units.txt:5660). The 2.3 counters group all three into Army_Division either way (D8), so this doesn't change the design.
-  - D8 stands: ship hand grouping (a). `PRINCIPAL_TYPE()` is available for a later switch (b), with only one data point behind it.
-- Step 2.1 removed `Maps/Events/CasualtyTracker_Probes.txt`, its USE line, the 6 probe globals and the `CT_ProbesAll()` call from all 10 faction files (still byte-identical). Two comments were reworded (the ~100-character save limit note; "probe P7 confirmed" PlayerID). Self-review plus 1 independent review round: no bugs.
-- **Step 2.1 test (SAVE1 new Conquest game, SAVE2 = SAVE1 reloaded):** no errors; the "running" message shows each minute. Both saves have no probe lines or CT_ globals, and the CT_Heartbeat trigger sits under FOR BOTH in all 10 factions.
-- **Saves made with the Phase 1 build will no longer load** (they USE the deleted probe file). Use new games.
-- Q1-Q3 answered: filter captures in Phase 2 if they fire Destroyed (filter method becomes its own [DECISION], step 2.4); FEASIBILITY.md captures line corrected; the game has only Blitz, Standoff and Conquest, so P6 is closed.
+- 2.3: each faction file declares 71 `CT_L_<type>` ints, `CT_CitiesLost`, `CT_L_Other`, `CT_UnitsLost`, `CT_BuildingsLost` and the TEMPORARY string `CT_LastOther`; `CT_LossSetup()` is called from FOR BOTH. `Maps/Events/CasualtyTracker.txt` holds `CT_CountUnit`, `CT_CountBuilding`, `CT_CountLoss`, `CT_LossSetup`, `CT_ShowLosses`; `CT_Heartbeat` now shows the losses (D10). info.txt 0.2. The repetitive code was generated from the game's Units.txt by a throwaway script (not in the repo).
+- Review: self-review + 1 independent round, no bugs. Fixed: ch15 citation for string building. Open risks for the test: A1 (`Destroyed inactive anything` parse), a long on-screen message during save, saving an empty `CT_LastOther`.
+- Display deviation from the plan: one line, not two (a string can't span lines, ch15).
+- Saves from the P8 build or earlier don't load with this build; new games only. From now on CT_ names are frozen (save compatibility).
+- Q1-Q3 answered: filter captures in Phase 2 if they fire Destroyed (method = its own [DECISION], step 2.4); FEASIBILITY.md fixed; the game has only Blitz, Standoff and Conquest (P6 closed).
 
 ## Done
 - Workspace set up: `CLAUDE.md` committed with the developer's scope answers:
@@ -85,4 +80,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-On the developer's go-ahead: remove P8 (its file, USE line, 2 globals, setup call), then step 2.3 (per-type counters, test display), with the review loop and the test checklist in PHASE2_PLAN.md section 5.
+Developer runs the step 2.3 checklist (PHASE2_PLAN.md section 5) and reports save slots; Claude reads all 10 factions' counters. If captures fire Destroyed, plan step 2.4 (capture filter).

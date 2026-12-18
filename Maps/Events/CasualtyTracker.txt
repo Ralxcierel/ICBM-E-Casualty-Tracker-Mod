@@ -10,15 +10,586 @@
 // A Message reaches every player's screen whichever faction's script shows it (ch16), so
 // anything meant for the human player is gated with SelfID==PlayerID.
 // PlayerID: built-in, documented in ch17; no shipped script uses it; probe P7 confirmed it (2026-12-18).
+//
+// SAVES: a save stores each waiting trigger with the name of the block it calls, and the
+// variable names. Renaming or removing a CT_ block or global breaks saves made before the change.
 
-// TEMPORARY Phase 1 text, hardcoded English. Player-facing text moves to a language file in Phase 6.
-BLOCK CT_Heartbeat()
-  if (SelfID==PlayerID)
-    Message "CasualtyTracker: running" Position TopLeft
+// ---------------------------------------------------------------------------------------------
+// Phase 2: losses by type (PHASE2_PLAN.md). Each faction counts its OWN losses: Destroyed with
+// no OF goes to the lost unit's owner (ch16). One int global per type, declared in the faction
+// files; there are no arrays or dictionaries (ch15), so each type is tested by name.
+// Type names come from Units/Units.txt (game 1.2.0). TYPE() names a just-destroyed unit (probe P1).
+// String compare with ==: Scenario/LIB/Invasion_ext.txt:68. OR in IF: Main-5/Events/NATO Western Command.txt:57.
+// int block with return: Scenario/LIB/Common.txt:1-3. Local def int: Scenario/LIB/Invasion.txt:41.
+// State variants are grouped with their principal type by hand (D8): Army_Mobile_Mode and
+// Army_Entrenched (Units.txt:5681, 5758), Submarine_Surfaced (2584), SSGN_Surfaced (2767),
+// SSBN_Surfaced (3104).
+// ---------------------------------------------------------------------------------------------
+
+
+// Counts one lost unit by type. Returns 1 if T is a unit type, else 0.
+BLOCK int CT_CountUnit(string T)
+  def int Hit = 0
+  if (T=="Fighter")
+    CT_L_Fighter++
+    Hit = 1
+  end
+  if (T=="Attack")
+    CT_L_Attack++
+    Hit = 1
+  end
+  if (T=="Interceptor")
+    CT_L_Interceptor++
+    Hit = 1
+  end
+  if (T=="Bomber")
+    CT_L_Bomber++
+    Hit = 1
+  end
+  if (T=="High_Speed_Bomber")
+    CT_L_High_Speed_Bomber++
+    Hit = 1
+  end
+  if (T=="AWACS")
+    CT_L_AWACS++
+    Hit = 1
+  end
+  if (T=="Naval AWACS")
+    CT_L_Naval_AWACS++
+    Hit = 1
+  end
+  if (T=="Maritime_Patrol_Aircraft")
+    CT_L_Maritime_Patrol_Aircraft++
+    Hit = 1
+  end
+  if (T=="Spy_Plane")
+    CT_L_Spy_Plane++
+    Hit = 1
+  end
+  if (T=="Navy_Helicopter")
+    CT_L_Navy_Helicopter++
+    Hit = 1
+  end
+  if (T=="Spec_Ops_Team")
+    CT_L_Spec_Ops_Team++
+    Hit = 1
+  end
+  if (T=="Spec_Ops_Helicopter")
+    CT_L_Spec_Ops_Helicopter++
+    Hit = 1
+  end
+  if (T=="SOF_Aircraft")
+    CT_L_SOF_Aircraft++
+    Hit = 1
+  end
+  if (T=="Attack_Helicopter")
+    CT_L_Attack_Helicopter++
+    Hit = 1
+  end
+  if (T=="Carrier")
+    CT_L_Carrier++
+    Hit = 1
+  end
+  if (T=="Submarine" OR T=="Submarine_Surfaced")
+    CT_L_Submarine++
+    Hit = 1
+  end
+  if (T=="SSGN" OR T=="SSGN_Surfaced")
+    CT_L_SSGN++
+    Hit = 1
+  end
+  if (T=="SSBN" OR T=="SSBN_Surfaced")
+    CT_L_SSBN++
+    Hit = 1
+  end
+  if (T=="Destroyer")
+    CT_L_Destroyer++
+    Hit = 1
+  end
+  if (T=="Cruiser")
+    CT_L_Cruiser++
+    Hit = 1
+  end
+  if (T=="Coastal")
+    CT_L_Coastal++
+    Hit = 1
+  end
+  if (T=="Mobile_MRBM")
+    CT_L_Mobile_MRBM++
+    Hit = 1
+  end
+  if (T=="Mobile_ICBM")
+    CT_L_Mobile_ICBM++
+    Hit = 1
+  end
+  if (T=="Mobile_SRBM")
+    CT_L_Mobile_SRBM++
+    Hit = 1
+  end
+  if (T=="Mobile_SW_Radar")
+    CT_L_Mobile_SW_Radar++
+    Hit = 1
+  end
+  if (T=="AA_Site_Old")
+    CT_L_AA_Site_Old++
+    Hit = 1
+  end
+  if (T=="MOBILE_SAM")
+    CT_L_MOBILE_SAM++
+    Hit = 1
+  end
+  if (T=="Terminal_ABM")
+    CT_L_Terminal_ABM++
+    Hit = 1
+  end
+  if (T=="Mobile_ABM_Laser")
+    CT_L_Mobile_ABM_Laser++
+    Hit = 1
+  end
+  if (T=="EW_MOBILE")
+    CT_L_EW_MOBILE++
+    Hit = 1
+  end
+  if (T=="EW_Aircraft")
+    CT_L_EW_Aircraft++
+    Hit = 1
+  end
+  if (T=="Army_Division" OR T=="Army_Mobile_Mode" OR T=="Army_Entrenched")
+    CT_L_Army_Division++
+    Hit = 1
+  end
+  if (T=="Combat_Engineers")
+    CT_L_Combat_Engineers++
+    Hit = 1
+  end
+  if (T=="Bomb_Truck")
+    CT_L_Bomb_Truck++
+    Hit = 1
+  end
+  if (T=="Heavy_Bomb_Truck")
+    CT_L_Heavy_Bomb_Truck++
+    Hit = 1
+  end
+  if (T=="Air_Transport")
+    CT_L_Air_Transport++
+    Hit = 1
+  end
+  if (T=="Landing_Ship")
+    CT_L_Landing_Ship++
+    Hit = 1
+  end
+  if (T=="Resupply_Ship")
+    CT_L_Resupply_Ship++
+    Hit = 1
+  end
+  if (T=="Satellite_Jammer")
+    CT_L_Satellite_Jammer++
+    Hit = 1
+  end
+  if (T=="Space_Shuttle")
+    CT_L_Space_Shuttle++
+    Hit = 1
+  end
+  if (T=="Satellite")
+    CT_L_Satellite++
+    Hit = 1
+  end
+  if (T=="Early_Warning_Satellite")
+    CT_L_Early_Warning_Satellite++
+    Hit = 1
+  end
+  if (T=="Kinetic_Strike_Satellite")
+    CT_L_Kinetic_Strike_Satellite++
+    Hit = 1
+  end
+  if (T=="Laser_Defence_Satellite")
+    CT_L_Laser_Defence_Satellite++
+    Hit = 1
+  end
+  if (T=="Hunter-Killer_Satellite")
+    CT_L_Hunter_Killer_Satellite++
+    Hit = 1
+  end
+  if (T=="Countervalue_Laser_Satellite")
+    CT_L_Countervalue_Laser_Satellite++
+    Hit = 1
+  end
+  return Hit
+END
+
+// Buildings (D9): every Ground or Naval type in Units.txt with no Speed line, i.e. fixed sites.
+// Counts one lost building by type. Returns 1 if T is a building type, else 0.
+BLOCK int CT_CountBuilding(string T)
+  def int Hit = 0
+  if (T=="Airport")
+    CT_L_Airport++
+    Hit = 1
+  end
+  if (T=="Army_Base")
+    CT_L_Army_Base++
+    Hit = 1
+  end
+  if (T=="Central_Command_Bunker")
+    CT_L_Central_Command_Bunker++
+    Hit = 1
+  end
+  if (T=="Cyber_Warfare_Center")
+    CT_L_Cyber_Warfare_Center++
+    Hit = 1
+  end
+  if (T=="Forward_Operating_Base")
+    CT_L_Forward_Operating_Base++
+    Hit = 1
+  end
+  if (T=="Improvised_Airbase")
+    CT_L_Improvised_Airbase++
+    Hit = 1
+  end
+  if (T=="Intelligence_Center")
+    CT_L_Intelligence_Center++
+    Hit = 1
+  end
+  if (T=="Naval_Airport")
+    CT_L_Naval_Airport++
+    Hit = 1
+  end
+  if (T=="Research_Center")
+    CT_L_Research_Center++
+    Hit = 1
+  end
+  if (T=="Specialized_Airport")
+    CT_L_Specialized_Airport++
+    Hit = 1
+  end
+  if (T=="Tactical_Airbase")
+    CT_L_Tactical_Airbase++
+    Hit = 1
+  end
+  if (T=="Fixed_Coastal_Gun")
+    CT_L_Fixed_Coastal_Gun++
+    Hit = 1
+  end
+  if (T=="SRBM_Site")
+    CT_L_SRBM_Site++
+    Hit = 1
+  end
+  if (T=="ICBM_Launchpad")
+    CT_L_ICBM_Launchpad++
+    Hit = 1
+  end
+  if (T=="Missile_Silo")
+    CT_L_Missile_Silo++
+    Hit = 1
+  end
+  if (T=="Fixed_LW_radar")
+    CT_L_Fixed_LW_radar++
+    Hit = 1
+  end
+  if (T=="Over_Horizon_radar")
+    CT_L_Over_Horizon_radar++
+    Hit = 1
+  end
+  if (T=="Space_radar")
+    CT_L_Space_radar++
+    Hit = 1
+  end
+  if (T=="SAM_site")
+    CT_L_SAM_site++
+    Hit = 1
+  end
+  if (T=="ABM_Site")
+    CT_L_ABM_Site++
+    Hit = 1
+  end
+  if (T=="Laser_Defence_Complex")
+    CT_L_Laser_Defence_Complex++
+    Hit = 1
+  end
+  if (T=="Security_Checkpoint")
+    CT_L_Security_Checkpoint++
+    Hit = 1
+  end
+  if (T=="Naval_Monitoring_Station")
+    CT_L_Naval_Monitoring_Station++
+    Hit = 1
+  end
+  if (T=="Space_Operations_Center")
+    CT_L_Space_Operations_Center++
+    Hit = 1
+  end
+  if (T=="Satellite_Relay_Station")
+    CT_L_Satellite_Relay_Station++
+    Hit = 1
+  end
+  return Hit
+END
+
+// Called for each of this faction's lost units. Cities (VirtualCity) are their own category (D4).
+// Anything not listed above (units from other mods, anything unexpected) goes to Other, and the
+// last such type name is kept in CT_LastOther (TEMPORARY debug aid; a type name is far under the
+// ~100-character limit for saved text). No ELSE IF in the language: nest IF in ELSE (ch15).
+// def string from an expression: Scenario/LIB/Invasion_ext.txt:299. Block call in IF: Main-5/Events/NATO European Command.txt:43.
+BLOCK CT_CountLoss(unit Lost)
+  def string T = TYPE(Lost)
+  if (CT_CountUnit(T)==1)
+    CT_UnitsLost++
+  else
+    if (CT_CountBuilding(T)==1)
+      CT_BuildingsLost++
+    else
+      if (T=="VirtualCity")
+        CT_CitiesLost++
+      else
+        CT_L_Other++
+        CT_LastOther = T
+      end
+    end
   end
 END
 
-// Phase 1 skeleton: proves the mod's script runs in a normal game.
+// Registers this faction's loss triggers. Called from FOR BOTH, the last section (probe P7).
+// Line 1 is the form probe P7 ran all game. Line 2 covers units destroyed inside a host
+// (carrier, airport): a plain Destroyed doesn't fire for them (ch16, Destroyed INACTIVE).
+// "destroyed inactive": Scenario/Main/Main-7/EVENTS/Hostile Territories.txt:158. Combining it
+// with "anything" and a ->(unit X) capture is docs-only (ASSUMPTION A1).
+BLOCK CT_LossSetup()
+  on each Destroyed anything ->(unit Lost) CT_CountLoss(Lost)
+  on each Destroyed inactive anything ->(unit Lost) CT_CountLoss(Lost)
+END
+
+// TEMPORARY Phase 2 test display (D10), hardcoded English; the real display is Phase 6.
+// Shows the totals, then every type with at least one loss, on one line (ch15: a string literal
+// cannot span lines). String + int, and = on strings: ch15 "Operators"; probe P4 message.
+BLOCK CT_ShowLosses()
+  def string Txt = "units " + CT_UnitsLost + ", buildings " + CT_BuildingsLost + ", cities " + CT_CitiesLost + ", other " + CT_L_Other
+  if (CT_L_Central_Command_Bunker>0)
+    Txt = Txt + ", Central_Command_Bunker " + CT_L_Central_Command_Bunker
+  end
+  if (CT_L_Intelligence_Center>0)
+    Txt = Txt + ", Intelligence_Center " + CT_L_Intelligence_Center
+  end
+  if (CT_L_Research_Center>0)
+    Txt = Txt + ", Research_Center " + CT_L_Research_Center
+  end
+  if (CT_L_Cyber_Warfare_Center>0)
+    Txt = Txt + ", Cyber_Warfare_Center " + CT_L_Cyber_Warfare_Center
+  end
+  if (CT_L_Fighter>0)
+    Txt = Txt + ", Fighter " + CT_L_Fighter
+  end
+  if (CT_L_Attack>0)
+    Txt = Txt + ", Attack " + CT_L_Attack
+  end
+  if (CT_L_Interceptor>0)
+    Txt = Txt + ", Interceptor " + CT_L_Interceptor
+  end
+  if (CT_L_Bomber>0)
+    Txt = Txt + ", Bomber " + CT_L_Bomber
+  end
+  if (CT_L_High_Speed_Bomber>0)
+    Txt = Txt + ", High_Speed_Bomber " + CT_L_High_Speed_Bomber
+  end
+  if (CT_L_AWACS>0)
+    Txt = Txt + ", AWACS " + CT_L_AWACS
+  end
+  if (CT_L_Naval_AWACS>0)
+    Txt = Txt + ", Naval AWACS " + CT_L_Naval_AWACS
+  end
+  if (CT_L_Maritime_Patrol_Aircraft>0)
+    Txt = Txt + ", Maritime_Patrol_Aircraft " + CT_L_Maritime_Patrol_Aircraft
+  end
+  if (CT_L_Spy_Plane>0)
+    Txt = Txt + ", Spy_Plane " + CT_L_Spy_Plane
+  end
+  if (CT_L_Navy_Helicopter>0)
+    Txt = Txt + ", Navy_Helicopter " + CT_L_Navy_Helicopter
+  end
+  if (CT_L_Spec_Ops_Team>0)
+    Txt = Txt + ", Spec_Ops_Team " + CT_L_Spec_Ops_Team
+  end
+  if (CT_L_Spec_Ops_Helicopter>0)
+    Txt = Txt + ", Spec_Ops_Helicopter " + CT_L_Spec_Ops_Helicopter
+  end
+  if (CT_L_SOF_Aircraft>0)
+    Txt = Txt + ", SOF_Aircraft " + CT_L_SOF_Aircraft
+  end
+  if (CT_L_Attack_Helicopter>0)
+    Txt = Txt + ", Attack_Helicopter " + CT_L_Attack_Helicopter
+  end
+  if (CT_L_Carrier>0)
+    Txt = Txt + ", Carrier " + CT_L_Carrier
+  end
+  if (CT_L_Submarine>0)
+    Txt = Txt + ", Submarine " + CT_L_Submarine
+  end
+  if (CT_L_SSGN>0)
+    Txt = Txt + ", SSGN " + CT_L_SSGN
+  end
+  if (CT_L_SSBN>0)
+    Txt = Txt + ", SSBN " + CT_L_SSBN
+  end
+  if (CT_L_Destroyer>0)
+    Txt = Txt + ", Destroyer " + CT_L_Destroyer
+  end
+  if (CT_L_Cruiser>0)
+    Txt = Txt + ", Cruiser " + CT_L_Cruiser
+  end
+  if (CT_L_Airport>0)
+    Txt = Txt + ", Airport " + CT_L_Airport
+  end
+  if (CT_L_Tactical_Airbase>0)
+    Txt = Txt + ", Tactical_Airbase " + CT_L_Tactical_Airbase
+  end
+  if (CT_L_Improvised_Airbase>0)
+    Txt = Txt + ", Improvised_Airbase " + CT_L_Improvised_Airbase
+  end
+  if (CT_L_Specialized_Airport>0)
+    Txt = Txt + ", Specialized_Airport " + CT_L_Specialized_Airport
+  end
+  if (CT_L_Naval_Airport>0)
+    Txt = Txt + ", Naval_Airport " + CT_L_Naval_Airport
+  end
+  if (CT_L_Coastal>0)
+    Txt = Txt + ", Coastal " + CT_L_Coastal
+  end
+  if (CT_L_Fixed_Coastal_Gun>0)
+    Txt = Txt + ", Fixed_Coastal_Gun " + CT_L_Fixed_Coastal_Gun
+  end
+  if (CT_L_Mobile_MRBM>0)
+    Txt = Txt + ", Mobile_MRBM " + CT_L_Mobile_MRBM
+  end
+  if (CT_L_Mobile_ICBM>0)
+    Txt = Txt + ", Mobile_ICBM " + CT_L_Mobile_ICBM
+  end
+  if (CT_L_SRBM_Site>0)
+    Txt = Txt + ", SRBM_Site " + CT_L_SRBM_Site
+  end
+  if (CT_L_Mobile_SRBM>0)
+    Txt = Txt + ", Mobile_SRBM " + CT_L_Mobile_SRBM
+  end
+  if (CT_L_ICBM_Launchpad>0)
+    Txt = Txt + ", ICBM_Launchpad " + CT_L_ICBM_Launchpad
+  end
+  if (CT_L_Missile_Silo>0)
+    Txt = Txt + ", Missile_Silo " + CT_L_Missile_Silo
+  end
+  if (CT_L_Fixed_LW_radar>0)
+    Txt = Txt + ", Fixed_LW_radar " + CT_L_Fixed_LW_radar
+  end
+  if (CT_L_Mobile_SW_Radar>0)
+    Txt = Txt + ", Mobile_SW_Radar " + CT_L_Mobile_SW_Radar
+  end
+  if (CT_L_Naval_Monitoring_Station>0)
+    Txt = Txt + ", Naval_Monitoring_Station " + CT_L_Naval_Monitoring_Station
+  end
+  if (CT_L_Over_Horizon_radar>0)
+    Txt = Txt + ", Over_Horizon_radar " + CT_L_Over_Horizon_radar
+  end
+  if (CT_L_Space_radar>0)
+    Txt = Txt + ", Space_radar " + CT_L_Space_radar
+  end
+  if (CT_L_AA_Site_Old>0)
+    Txt = Txt + ", AA_Site_Old " + CT_L_AA_Site_Old
+  end
+  if (CT_L_SAM_site>0)
+    Txt = Txt + ", SAM_site " + CT_L_SAM_site
+  end
+  if (CT_L_ABM_Site>0)
+    Txt = Txt + ", ABM_Site " + CT_L_ABM_Site
+  end
+  if (CT_L_MOBILE_SAM>0)
+    Txt = Txt + ", MOBILE_SAM " + CT_L_MOBILE_SAM
+  end
+  if (CT_L_Terminal_ABM>0)
+    Txt = Txt + ", Terminal_ABM " + CT_L_Terminal_ABM
+  end
+  if (CT_L_Mobile_ABM_Laser>0)
+    Txt = Txt + ", Mobile_ABM_Laser " + CT_L_Mobile_ABM_Laser
+  end
+  if (CT_L_Laser_Defence_Complex>0)
+    Txt = Txt + ", Laser_Defence_Complex " + CT_L_Laser_Defence_Complex
+  end
+  if (CT_L_EW_MOBILE>0)
+    Txt = Txt + ", EW_MOBILE " + CT_L_EW_MOBILE
+  end
+  if (CT_L_EW_Aircraft>0)
+    Txt = Txt + ", EW_Aircraft " + CT_L_EW_Aircraft
+  end
+  if (CT_L_Security_Checkpoint>0)
+    Txt = Txt + ", Security_Checkpoint " + CT_L_Security_Checkpoint
+  end
+  if (CT_L_Army_Division>0)
+    Txt = Txt + ", Army_Division " + CT_L_Army_Division
+  end
+  if (CT_L_Forward_Operating_Base>0)
+    Txt = Txt + ", Forward_Operating_Base " + CT_L_Forward_Operating_Base
+  end
+  if (CT_L_Combat_Engineers>0)
+    Txt = Txt + ", Combat_Engineers " + CT_L_Combat_Engineers
+  end
+  if (CT_L_Bomb_Truck>0)
+    Txt = Txt + ", Bomb_Truck " + CT_L_Bomb_Truck
+  end
+  if (CT_L_Heavy_Bomb_Truck>0)
+    Txt = Txt + ", Heavy_Bomb_Truck " + CT_L_Heavy_Bomb_Truck
+  end
+  if (CT_L_Air_Transport>0)
+    Txt = Txt + ", Air_Transport " + CT_L_Air_Transport
+  end
+  if (CT_L_Army_Base>0)
+    Txt = Txt + ", Army_Base " + CT_L_Army_Base
+  end
+  if (CT_L_Landing_Ship>0)
+    Txt = Txt + ", Landing_Ship " + CT_L_Landing_Ship
+  end
+  if (CT_L_Resupply_Ship>0)
+    Txt = Txt + ", Resupply_Ship " + CT_L_Resupply_Ship
+  end
+  if (CT_L_Space_Operations_Center>0)
+    Txt = Txt + ", Space_Operations_Center " + CT_L_Space_Operations_Center
+  end
+  if (CT_L_Satellite_Relay_Station>0)
+    Txt = Txt + ", Satellite_Relay_Station " + CT_L_Satellite_Relay_Station
+  end
+  if (CT_L_Satellite_Jammer>0)
+    Txt = Txt + ", Satellite_Jammer " + CT_L_Satellite_Jammer
+  end
+  if (CT_L_Space_Shuttle>0)
+    Txt = Txt + ", Space_Shuttle " + CT_L_Space_Shuttle
+  end
+  if (CT_L_Satellite>0)
+    Txt = Txt + ", Satellite " + CT_L_Satellite
+  end
+  if (CT_L_Early_Warning_Satellite>0)
+    Txt = Txt + ", Early_Warning_Satellite " + CT_L_Early_Warning_Satellite
+  end
+  if (CT_L_Kinetic_Strike_Satellite>0)
+    Txt = Txt + ", Kinetic_Strike_Satellite " + CT_L_Kinetic_Strike_Satellite
+  end
+  if (CT_L_Laser_Defence_Satellite>0)
+    Txt = Txt + ", Laser_Defence_Satellite " + CT_L_Laser_Defence_Satellite
+  end
+  if (CT_L_Hunter_Killer_Satellite>0)
+    Txt = Txt + ", Hunter-Killer_Satellite " + CT_L_Hunter_Killer_Satellite
+  end
+  if (CT_L_Countervalue_Laser_Satellite>0)
+    Txt = Txt + ", Countervalue_Laser_Satellite " + CT_L_Countervalue_Laser_Satellite
+  end
+  if (CT_L_Other>0)
+    Txt = Txt + ", last other: " + CT_LastOther
+  end
+  Message "CasualtyTracker - your losses: " + Txt Position TopLeft
+END
+
+// Runs once per game minute for every faction; only the human player's faction shows anything.
+// Name kept from Phase 1 so the saved timer trigger stays valid; it now shows the test display (D10).
+BLOCK CT_Heartbeat()
+  if (SelfID==PlayerID)
+    CT_ShowLosses()
+  end
+END
+
+// Phase 1 skeleton timer.
 // Timer syntax: Scenario/Main/Main-1/EVENTS/China.txt:72 (on tick +MINUTES(1)) and :108 (ON EACH Tick).
 BLOCK CT_Skeleton()
   on each tick +MINUTES(1) CT_Heartbeat()
