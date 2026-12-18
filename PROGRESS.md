@@ -47,6 +47,10 @@ Review history:
   - P6: Conquest PASS.
   - `Army_Entrenched` is the LowState of `Army_Division` (Units.txt:5659, 5758). Test PRINCIPAL_TYPE() for grouping in Phase 2.
 - **BUG: saves with stored text fail to load** ("unterminated string"). Leading hypothesis (independent review): saved string values longer than ~128 characters can't be read back; the failing values are 318 and 146 characters, and values up to ~101 loaded. A first guess (";"/":" separators) was probably wrong and has been reverted. **Pending test:** the developer loads SAVES/AUTO1 (strings with ";" and ":", longest 111 characters). If it loads, the cause is length. Design constraint for Phase 2+: keep saved strings short, or use ints.
+- **AUTO1 test (2026-12-18):** got past saved strings containing ";" and ":" (punctuation is fine; length is the likely limit). It then failed with "variable PLAYER not defined" at a `FOR PLAYER` line written directly after an AI faction's waiting trigger (`ON DESTROYED ... EXECUTE "CT_P3Send" (...)`). The loader most likely reads it as `EXECUTE ... FOR PLAYER`.
+  - No vanilla save has a waiting trigger directly before a FOR switch; ours do whenever an AI's P3 trigger hasn't fired.
+  - Vanilla saves never contain a non-empty FOR BOTH section, so how the saver writes one is unknown.
+  - **Architecture impact (Phase 2):** every faction needs waiting triggers all game, so the faction-file layout must be proven to survive save/load. A [DECISION] is pending with the developer.
 - Phase 4 note: use `STAT("INITIAL_POPULATION")` / `INITIAL_ORIGINAL_POPULATION` as the baseline (Scenario/LIB/Common.txt:2,6), not first-minute samples.
 
 ## Open items
