@@ -105,6 +105,8 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 - **D11** (2026-12-18) Cities never fire Destroyed, even when wiped out. Counting lost cities is deferred to Phase 4, where population is read anyway. `CT_CitiesLost` stays declared (saves) and stays at 0 for now.
 - **D12** (2026-12-18) Captures: run a temporary probe (P9) first to learn whether a capture fires Destroyed for the old owner; add a filter only if it does. **Result: captures don't fire Destroyed; no filter needed** (P9, developer-confirmed).
 
+- **D13** (2026-12-18) A MIRV counts as one warhead launch: one expended resource. Its separate warheads don't count.
+
 ## Commands
 
 There's no build step. Edit text files, then load the game with the mod enabled.
