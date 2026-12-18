@@ -30,6 +30,15 @@ Review history:
 - **First in-game test (2026-12-18) failed to load:** blocks were called from `on` lines before they were defined (ch15: "A call to a block not read yet stops the loading"). Fixed by reordering; a third review found no other blockers. The "Unit Type not found MPA" crash came from the game falling back to the SAVES/AUTO1 autosave, which needs the now-disabled MPA mod. Conquest was confirmed to load the faction files.
 - Conquest and Standoff are now required modes (developer, 2026-12-18).
 
+## Probe results so far (2026-12-18, Conquest game on Atomic Earth)
+- Loads and runs: the heartbeat and P1 messages show in-game.
+- **P1 PASS:** `TYPE()` names a just-destroyed unit (e.g. "Army_Division"). State variants such as entrenched armies have their own type names and need grouping. Candidate: `PRINCIPAL_TYPE()` (ch17, docs only).
+- **P6 partial:** Conquest PASS. Standoff and plain skirmish not yet confirmed.
+- **Save files expose script state:** `SAVES/<slot>/world.txt` holds each faction's triggers and global values (e.g. `1 int CT_ProbeLosses = 6`). Claude can read probe state from saves; message text is on screen only.
+- Every docs-only construct (Launched capture, custom-event capture, throw with two PARMs) parsed; the save shows them rebuilt.
+- P3: 4 AI factions have fired their send trigger. Whether the player received the values has to be confirmed on screen.
+- P2, P4 (reload), P5: pending.
+
 ## Open items
 - [DECISION] Live display vs end-of-war summary: still open, needed by Phase 6.
 - Save risk: a save made with the probes may keep triggers that call CT_ probe blocks. Removing the probes file could break such saves. Use throwaway games.
