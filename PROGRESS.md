@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-Phase 1 (Skeleton + probes): P1, P2 and P3 passed. **Probe build P7 is installed (2026-12-18) and awaiting the developer's test.** It puts every trigger in a last FOR BOTH section, keeps results as numbers only, and gates messages with SelfID==PlayerID. Still open: P4 (reload), P6 (Standoff, plain skirmish), P7 (layout survives save/reload).
+**Phase 1 complete pending the developer's sign-off** (2026-12-18). The heartbeat shows in-game and every probe passed except a plain-skirmish run of P6, if the game has one apart from Conquest. Next: plan Phase 2 (units and buildings lost, per type) and present it for approval before writing code.
 
 ## Done
 - Workspace set up: `CLAUDE.md` committed with the developer's scope answers:
@@ -54,6 +54,18 @@ Review history:
 - **P7 build review:** no blockers. Unknown: how the game writes a non-empty FOR BOTH section into a save; triggers could be filed under the wrong section, so counters stop after a reload. The test checks this.
   - Known limit: another mod whose SetCommonAIEvents() leaves waiting triggers (e.g. SHADOW GOVERNMENT) would recreate the save bug.
   - `Destroyed anything` also counts radars and other non-combat units; filter in Phase 2.
+- **P7 build results (SAVE1/2 Conquest, SAVE3/4 Standoff; 2 and 4 are reloads of 1 and 3):** loaded with no errors.
+  - **P7 PASS:** the game writes a non-empty FOR BOTH section, and in every faction our triggers sit under FOR BOTH after a save. All 10 factions' counters kept rising after a reload (e.g. Central America 65 to 98 losses; minutes 28 to 37).
+  - **PlayerID PASS:** messages showed only for the player.
+  - **P4 PASS.**
+  - **P6:** Conquest and Standoff PASS.
+  - **P5:** POPULATION follows territory both ways (Central/South Asia 226.6M POPULATION vs 218.8M ORIGINAL after gaining land; Asia Pacific 154.8M vs 162.7M after losing land). ORIGINAL_POPULATION moves only with deaths in a faction's starting territory, including regions now held by someone else. **Use ORIGINAL_POPULATION (vs INITIAL_ORIGINAL_POPULATION) for population lost.**
+  - Message popups: closing one is fine; the next minute shows a new one.
+- **Rules learned for Phase 2+:**
+  1. Define blocks above their callers.
+  2. Register every trigger from the last section (FOR BOTH).
+  3. Never save text values longer than ~100 characters.
+  4. Gate player-facing messages with SelfID==PlayerID.
 - Phase 4 note: use `STAT("INITIAL_POPULATION")` / `INITIAL_ORIGINAL_POPULATION` as the baseline (Scenario/LIB/Common.txt:2,6), not first-minute samples.
 
 ## Open items
