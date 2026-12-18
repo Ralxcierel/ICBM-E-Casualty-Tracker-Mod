@@ -97,6 +97,12 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 - **D6** Track population lost. Attributing it to a specific enemy in a multi-front war is optional, only if the game makes it practical.
 - **D7** Captures (cities and regions changing hands) are **ignored**, not counted as losses. Only destroyed units, buildings and cities count. P5 still checks whether a capture moves the population figures.
 
+## Decisions made (2026-12-18, Phase 2 plan approved as written)
+
+- **D8** State variants are grouped by hand (`OR` of the variant names). Probe P8 tests `PRINCIPAL_TYPE(Lost)` as a temporary step; switching to it later is a separate decision.
+- **D9** Buildings = the 25 Ground/Naval types with no `Speed` line in `Units/Units.txt` (list in `PHASE2_PLAN.md`, Appendix A).
+- **D10** The temporary Phase 2 test display replaces the Phase 1 heartbeat on the same 1-minute timer.
+
 ## Commands
 
 There's no build step. Edit text files, then load the game with the mod enabled.

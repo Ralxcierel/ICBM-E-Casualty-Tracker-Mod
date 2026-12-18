@@ -1,6 +1,6 @@
-# Phase 2 plan: units, buildings and cities lost (AWAITING APPROVAL)
+# Phase 2 plan: units, buildings and cities lost (APPROVED 2026-12-18)
 
-Date: 2026-12-18. Status: **plan only. No Phase 2 code has been written.**
+Date: 2026-12-18. Status: **approved by the developer as written (2026-12-18): D8-D10 take the recommended options. Q1-Q3 are still open. No Phase 2 code has been written yet.**
 
 Source tags are the same as in `FEASIBILITY.md`:
 - **[GAME]**: a shipped game file. Paths are relative to the game install.
