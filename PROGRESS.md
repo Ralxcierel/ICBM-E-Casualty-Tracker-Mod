@@ -27,6 +27,8 @@ Phase 1 (Skeleton + probes P1-P6): **implemented and reviewed (2 rounds, no bloc
 Review history:
 - Round 1: no blockers. Capped P1 messages at 20 (open messages append into one box) and removed a `|` from the message text.
 - Round 2: no blockers. Added a comment marking the heartbeat text as temporary.
+- **First in-game test (2026-12-18) failed to load:** blocks were called from `on` lines before they were defined (ch15: "A call to a block not read yet stops the loading"). Fixed by reordering; a third review found no other blockers. The "Unit Type not found MPA" crash came from the game falling back to the SAVES/AUTO1 autosave, which needs the now-disabled MPA mod. Conquest was confirmed to load the faction files.
+- Conquest and Standoff are now required modes (developer, 2026-12-18).
 
 ## Open items
 - [DECISION] Live display vs end-of-war summary: still open, needed by Phase 6.

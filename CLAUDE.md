@@ -89,7 +89,7 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 ## Decisions made (2026-12-18, after Phase 0 memo)
 
 - **D1** Hook: replace the per-faction events files (`Maps/<map>.virtual/Events/<Faction>.txt`), keeping their original lines.
-- **D2** Blitz mode stays unsupported for now.
+- **D2** Blitz mode stays unsupported for now. **Conquest and Standoff must work** (developer requirement, 2026-12-18).
 - **Timer** Game-time intervals are fine.
 - **D3** Probes P1-P6 go into Phase 1 as a separate, temporary test script.
 - **D4** Cities (`VirtualCity`) are their own category, apart from units and buildings. Buildings use a hand-written type list.
