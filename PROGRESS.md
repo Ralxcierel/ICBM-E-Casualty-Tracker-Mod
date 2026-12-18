@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2 complete, AWAITING the developer's sign-off (2026-12-18).** All planned steps are done and tested in Conquest and Standoff:
+**Phase 2 SIGNED OFF by the developer (2026-12-18).** Next: Phase 3 (warheads launched); its plan comes first, on the developer's go-ahead. All planned steps are done and tested in Conquest and Standoff:
 - 2.1: Phase 1 probes removed.
 - 2.2: probe P8 run and removed.
 - 2.3: per-type loss counters for units and buildings, plus the test display.
@@ -113,4 +113,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-Developer signs off Phase 2. Then Phase 3 (warheads launched, per missile type): write its plan and present it for approval first.
+On the developer's go-ahead: write the Phase 3 plan (nuclear warheads launched, one counter per missile type; D5 = counted at launch; P2 showed `on each Launched NUKE ->(string M)` gives the missile definition name). Present it for approval before any Phase 3 code.

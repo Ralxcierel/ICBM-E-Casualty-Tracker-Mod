@@ -1,4 +1,4 @@
-# Phase 2 plan: units, buildings and cities lost (APPROVED 2026-12-18; implemented and tested, awaiting sign-off)
+# Phase 2 plan: units, buildings and cities lost (APPROVED 2026-12-18; SIGNED OFF 2026-12-18)
 
 Date: 2026-12-18. Status: **approved by the developer as written (2026-12-18): D8-D10 take the recommended options. Q1-Q3 answered the same day (see section 6). No Phase 2 code has been written yet.**
 
