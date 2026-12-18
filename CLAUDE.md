@@ -103,7 +103,7 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 - **D9** Buildings = the 25 Ground/Naval types with no `Speed` line in `Units/Units.txt` (list in `PHASE2_PLAN.md`, Appendix A).
 - **D10** The temporary Phase 2 test display replaces the Phase 1 heartbeat on the same 1-minute timer.
 - **D11** (2026-12-18) Cities never fire Destroyed, even when wiped out. Counting lost cities is deferred to Phase 4, where population is read anyway. `CT_CitiesLost` stays declared (saves) and stays at 0 for now.
-- **D12** (2026-12-18) Captures: run a temporary probe (P9) first to learn whether a capture fires Destroyed for the old owner; add a filter only if it does.
+- **D12** (2026-12-18) Captures: run a temporary probe (P9) first to learn whether a capture fires Destroyed for the old owner; add a filter only if it does. **Result: captures don't fire Destroyed; no filter needed** (P9, developer-confirmed).
 
 ## Commands
 

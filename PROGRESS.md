@@ -1,7 +1,19 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2, step 2.3: tested three times (2026-12-18). Counting, display, hosted units, save/load and Standoff PASS. Cities never fire Destroyed (A3 false). Whether captures fire Destroyed is not settled. D11: cities deferred to Phase 4. D12: probe P9 run; captures do NOT fire Destroyed (one open question on Central-South Asia below). P9 still installed.** Steps 2.1 and 2.2 done; P8 removed (33a499e). Plan: `PHASE2_PLAN.md` (D8-D10 in CLAUDE.md).
+**Phase 2 complete, AWAITING the developer's sign-off (2026-12-18).** All planned steps are done and tested in Conquest and Standoff:
+- 2.1: Phase 1 probes removed.
+- 2.2: probe P8 run and removed.
+- 2.3: per-type loss counters for units and buildings, plus the test display.
+- P9 (D12): run and removed (`git diff` against bbae5b4 on Maps/ is empty).
+
+Plan: `PHASE2_PLAN.md`; decisions D8-D12 are in CLAUDE.md. No step 2.4 is needed: captures don't fire Destroyed, and the developer confirmed Central-South Asia's jump between the P9 saves was destruction, not a capture. Cities never fire Destroyed; their count moves to Phase 4 (D11).
+
+Carry-overs for later phases:
+- Counts cover the whole game, including peacetime losses. Scoping them to a war is Phase 5.
+- The display is the temporary one-line popup. The real display is Phase 6.
+- `CT_CitiesLost` and the TEMPORARY `CT_LastOther` stay declared, for save compatibility.
+- Saves from the P9 build no longer load.
 
 - **2.3 test 1 (SAVE1 Conquest, SAVE2 = 2 minutes later; both load, with long message on screen):**
   - Counting PASS: North America's per-type counters sum exactly to its totals (units 117, buildings 3). All 10 starting armies counted: Army_Division 8 at SAVE1 and 10 at SAVE2 (the last 2 died between saves; Air_Transport stayed 6). All 10 factions count; CT_L_Other = 0 and CT_CitiesLost = 0 everywhere (no missiles or unknown types fall through).
@@ -101,4 +113,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-Developer confirms what hit Central-South Asia between SAVE1 and SAVE2. If it was destruction: remove P9, then Phase 2 sign-off. If it was a capture: step 2.4 (filter) after all.
+Developer signs off Phase 2. Then Phase 3 (warheads launched, per missile type): write its plan and present it for approval first.

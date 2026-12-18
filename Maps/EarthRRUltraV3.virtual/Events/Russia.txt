@@ -90,14 +90,9 @@ def int CT_L_Other = 0        // any type not listed
 def string CT_LastOther = ""  // TEMPORARY debug: last type counted as Other
 def int CT_UnitsLost = 0      // total of the unit counters
 def int CT_BuildingsLost = 0  // total of the building counters
-def int CT_P9Seen = 0     // TEMPORARY probe P9: Destroyed events (plain + INACTIVE)
-def int CT_P9Alive = 0    // TEMPORARY probe P9: of those, unit still had HEALTH>0
-def int CT_P9NotMine = 0  // TEMPORARY probe P9: of those, unit now owned by another faction
-def string CT_P9LastOdd = ""  // TEMPORARY probe P9: type of the last such unit
 
 USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"
-USE "Maps/Events/CasualtyTracker_P9.txt" // TEMPORARY, probe P9
 
 FOR AI
   SetCommonAIEvents()
@@ -105,6 +100,5 @@ FOR AI
 FOR BOTH
   CT_Skeleton()
   CT_LossSetup()
-  CT_P9Setup() // TEMPORARY, probe P9
 
 END
