@@ -1,9 +1,10 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2, step 2.1 (remove the Phase 1 probes) implemented and reviewed; AWAITING the developer's in-game test (2026-12-18).** Plan: `PHASE2_PLAN.md`, approved as written (D8-D10 recorded in CLAUDE.md).
+**Phase 2, step 2.1 (remove the Phase 1 probes) DONE: in-game test PASSED (2026-12-18).** Next is step 2.2 (probe P8), which needs the developer's go-ahead. Plan: `PHASE2_PLAN.md`, approved as written (D8-D10 recorded in CLAUDE.md).
 
 - Step 2.1 removed `Maps/Events/CasualtyTracker_Probes.txt`, its USE line, the 6 probe globals and the `CT_ProbesAll()` call from all 10 faction files (still byte-identical). Two comments were reworded (the ~100-character save limit note; "probe P7 confirmed" PlayerID). Self-review plus 1 independent review round: no bugs.
+- **Step 2.1 test (SAVE1 new Conquest game, SAVE2 = SAVE1 reloaded):** no errors; the "running" message shows each minute. Both saves have no probe lines or CT_ globals, and the CT_Heartbeat trigger sits under FOR BOTH in all 10 factions.
 - **Saves made with the Phase 1 build will no longer load** (they USE the deleted probe file). Use new games.
 - Q1-Q3 answered: filter captures in Phase 2 if they fire Destroyed (filter method becomes its own [DECISION], step 2.4); FEASIBILITY.md captures line corrected; the game has only Blitz, Standoff and Conquest, so P6 is closed.
 
@@ -78,4 +79,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-Developer tests step 2.1 (new Conquest game loads, heartbeat message each game minute). Then, on the go-ahead: step 2.2 (probe P8), then 2.3 (per-type counters).
+On the developer's go-ahead: step 2.2 (temporary probe P8, PRINCIPAL_TYPE on a destroyed army variant), then 2.3 (per-type counters).
