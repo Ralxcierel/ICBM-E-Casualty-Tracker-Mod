@@ -1,0 +1,92 @@
+# CLAUDE.md: CasualtyTracker (ICBM: Escalation mod)
+
+> The global workflow in `~/.claude/CLAUDE.md` applies in full: walking-skeleton plan, phase-gated confirmation, review loops, PROGRESS.md.
+> Nothing in this file loosens it. This file only adds project-specific context.
+
+## Project
+
+A mod for **ICBM: Escalation** that tracks the cost of a war while it lasts, per side:
+- units lost, **one counter per unit type**
+- buildings lost, **one counter per building type**
+- nuclear warheads used, **one counter per warhead type**
+- population lost (may be hard to track; investigate in Phase 0)
+
+The mod will be built on the game's **event script** system. It does not modify the engine. Whether that system can do everything the mod needs is still **unverified**. Phase 0 settles it.
+
+A second mod (a near-future tech generation) comes later in its own repo. Do not start it here.
+
+## Paths
+
+| What | Where | Access |
+|---|---|---|
+| This repo / the mod | `Documents\My Games\ICBM-Escalation\MODS\CasualtyTrackerMod` | read/write |
+| Game install (base data) | `C:\Program Files (x86)\Steam\steamapps\common\ICBM Escalation` | **read-only** |
+| Mod load order | `Documents/My Games/ICBM-Escalation/mod_config.txt` | do not edit without asking |
+| Workshop mods (examples) | `<Steam>/steamapps/workshop/content/2647680/` | read-only |
+
+**Never write to the game install or Workshop folders.** Read them for reference only.
+
+## Reference docs
+
+Community modder's reference for v1.2.0: https://icbm-mod.com/
+- **00** Basics: file format and how mods override files
+- **09** Maps: where map event scripts live (`MAPS/<Map>.virtual/Events/`)
+- **11** Campaigns and scenarios: worked event-script examples
+- **15–18** Event scripts: language, events/actions, SELECT/functions, libraries
+- **19** Making mods, step by step
+- **10 / 21** Cheats build and Mod tool, for testing
+
+The site is unofficial. When it disagrees with the shipped game files, **the game files win**.
+
+## File format conventions
+
+- Comments use `//` and `/* */`. Strings go in `"quotes"`. Keywords are case-insensitive. A file ends at `[END]` or end of file.
+- A mod overrides a game file by shipping the **same relative path**.
+- Prefer `USE PREVIOUS` to extend a file rather than copying it whole. Add new entries **after** `USE PREVIOUS`, never in the middle of a file.
+- `info.txt` is required, and its first line must be `ICBM MOD "Name"`.
+- Text the player sees goes through language files, not hardcoded strings, wherever the system supports it.
+
+## Project rules
+
+1. **No invented syntax.** Every keyword, event, action or function you use must be backed by a shipped game file or the reference docs. Cite it (`file:line` or doc chapter) in the plan or commit message. If something can't be verified, label it **ASSUMPTION** and raise it as a decision.
+2. **You cannot run the game.** End every implementation step with a short **test checklist** for me: what to load, what to do in-game, and what I should see. Wait for my results before calling the step done.
+3. **Smallest change that proves the step.** One mechanic per step. Never mix new features with refactors.
+4. **Keep it compatible.** Touch as few base files as possible, so the mod coexists with other mods and survives game updates.
+5. **Saves matter.** Flag any change that could break existing save games before making it.
+
+## Phase plan (walking skeleton)
+
+| Phase | Goal | Done when |
+|---|---|---|
+| **0: Recon** | Write `FEASIBILITY.md` answering the open questions below, with citations. **No mod code.** | I've reviewed the memo and approved a path |
+| **1: Skeleton** | Minimal `info.txt` plus a script that shows a test `Message` every 60 s in a normal skirmish | I see the message in-game |
+| **2: Units & buildings lost** | Count units and buildings lost per faction, one counter per type | The counts match what I observe in a short test war |
+| **3: Warheads** | Count nuclear warheads used per faction, one counter per warhead type | Counts are correct after a small nuclear exchange |
+| **4: Population** | Count population lost per faction | The count is plausible against what the game shows after a strike |
+| **5: Conflict scope** | Start/stop/reset counting per conflict, with an end-of-war summary | Counts reset or summarize correctly on ceasefire/surrender |
+| **6: Display** | Clean, readable presentation (messages, mission panel, or whatever Phase 0 finds) | I approve the look |
+| **7: Release** | Workshop prep: `info.txt` metadata, `preview.png`, description | Ready to publish |
+
+## Open questions (answer in Phase 0)
+
+- [ ] Can a mod attach event scripts to **normal skirmish/sandbox games** on the standard maps, or only to campaigns/custom maps? How?
+- [ ] Is there an event or function for **missiles/warheads launched or detonated**? If not, what's the closest substitute?
+- [ ] Do `on each Destroyed` and `GetFactionCasualties` behave as the campaign examples suggest? What exactly do they count (units, population, both)?
+- [ ] Can a script tell **which type** a destroyed unit/building/warhead was, and tell buildings apart from units?
+- [ ] How can **population lost** be measured (a function, or the difference between population readings)?
+- [ ] Can a script keep a **variable number of counters** (one per type), or must every type be listed by hand?
+- [ ] What are the **display options**: `Message`, mission counter panels, anything else?
+- [ ] How do scripts behave in **multiplayer** (desync risk)?
+- [ ] Where does the game write **logs/errors** for debugging scripts?
+
+## Open decisions (mine to make, so ask)
+
+- [ ] What counts as "a conflict": one war between two factions, or each faction's total since it first entered a war?
+- [ ] Live display vs. end-of-war summary only, or both?
+- [ ] Single-player only, or multiplayer-safe?
+
+## Commands
+
+There's no build step. Edit text files, then load the game with the mod enabled.
+- Version control: git, committed from this folder. `PROGRESS.md` is committed, per the global workflow.
+- Testing: launch ICBM: Escalation → enable CasualtyTracker in the mod menu → start a skirmish (fill in which map/settings to use as the standard test game once Phase 1 works).
