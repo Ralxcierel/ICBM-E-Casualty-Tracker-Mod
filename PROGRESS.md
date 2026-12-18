@@ -1,9 +1,11 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2 plan (`PHASE2_PLAN.md`) APPROVED as written by the developer (2026-12-18).** D8-D10 take the plan's recommended options (recorded in CLAUDE.md). No Phase 2 code yet. Next is step 2.1 (remove the probes), which still needs the developer's go-ahead to start. The probe file and probe globals are still installed.
+**Phase 2, step 2.1 (remove the Phase 1 probes) implemented and reviewed; AWAITING the developer's in-game test (2026-12-18).** Plan: `PHASE2_PLAN.md`, approved as written (D8-D10 recorded in CLAUDE.md).
 
-Still open: Q1 (filter captures in Phase 2 if they fire Destroyed?), Q2 (FEASIBILITY.md summary says captures count, CLAUDE.md D7 says ignored; fix the memo?), Q3 (is there a plain skirmish mode besides Blitz/Conquest/Standoff?). Assumptions A1-A5 are tested by the Phase 2 checklist.
+- Step 2.1 removed `Maps/Events/CasualtyTracker_Probes.txt`, its USE line, the 6 probe globals and the `CT_ProbesAll()` call from all 10 faction files (still byte-identical). Two comments were reworded (the ~100-character save limit note; "probe P7 confirmed" PlayerID). Self-review plus 1 independent review round: no bugs.
+- **Saves made with the Phase 1 build will no longer load** (they USE the deleted probe file). Use new games.
+- Q1-Q3 answered: filter captures in Phase 2 if they fire Destroyed (filter method becomes its own [DECISION], step 2.4); FEASIBILITY.md captures line corrected; the game has only Blitz, Standoff and Conquest, so P6 is closed.
 
 ## Done
 - Workspace set up: `CLAUDE.md` committed with the developer's scope answers:
@@ -24,7 +26,7 @@ Still open: Q1 (filter captures in Phase 2 if they fire Destroyed?), Q2 (FEASIBI
 - `info.txt`
 - `Maps/EarthRRUltraV3.virtual/Events/<10 factions>.txt`: originals plus the CT_ global, USEs and calls
 - `Maps/Events/CasualtyTracker.txt`: heartbeat
-- `Maps/Events/CasualtyTracker_Probes.txt`: TEMPORARY; remove after the probes, along with the lines marked TEMPORARY in the faction files
+- `Maps/Events/CasualtyTracker_Probes.txt`: TEMPORARY; removed in Phase 2 step 2.1 (2026-12-18)
 
 Review history:
 - Round 1: no blockers. Capped P1 messages at 20 (open messages append into one box) and removed a `|` from the message text.
@@ -76,4 +78,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-On the developer's go-ahead: step 2.1 (remove probes), then 2.2 (probe P8), then 2.3 (per-type counters), each with the review loop and a test checklist.
+Developer tests step 2.1 (new Conquest game loads, heartbeat message each game minute). Then, on the go-ahead: step 2.2 (probe P8), then 2.3 (per-type counters).

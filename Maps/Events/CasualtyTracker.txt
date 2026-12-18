@@ -9,7 +9,7 @@
 // These blocks run for EVERY faction (called from FOR BOTH; see the faction files for why).
 // A Message reaches every player's screen whichever faction's script shows it (ch16), so
 // anything meant for the human player is gated with SelfID==PlayerID.
-// PlayerID: built-in, documented in ch17; no shipped script uses it (probe P7 tests it).
+// PlayerID: built-in, documented in ch17; no shipped script uses it; probe P7 confirmed it (2026-12-18).
 
 // TEMPORARY Phase 1 text, hardcoded English. Player-facing text moves to a language file in Phase 6.
 BLOCK CT_Heartbeat()

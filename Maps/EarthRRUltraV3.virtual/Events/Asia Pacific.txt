@@ -10,24 +10,16 @@
 // after FOR BOTH, our triggers are followed only by END.
 
 // Globals must come before any USE or BLOCK (icbm-mod.com ch15, "Variables").
-// TEMPORARY Phase 1 probe results. Numbers only: saved text values longer than ~128
-// characters can't be read back (in-game test, 2026-12-18).
-def int CT_ProbeLosses = 0      // P4/P7: this faction's own losses (every faction counts)
-def int CT_P5Pop = 0            // P5: STAT POPULATION at the last game minute
-def int CT_P5OrigPop = 0        // P5: STAT ORIGINAL_POPULATION at the last game minute
-def int CT_P5Pop0 = 0           // P5: STAT POPULATION at the first game minute
-def int CT_P5OrigPop0 = 0       // P5: STAT ORIGINAL_POPULATION at the first game minute
-def int CT_P6Minutes = 0        // P6/P7: game minutes this faction's script has run
+// Saved text values longer than ~100 characters can't be read back (in-game test,
+// 2026-12-18), so counters are ints.
 
 USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"
-USE "Maps/Events/CasualtyTracker_Probes.txt" // TEMPORARY, Phase 1 probes
 
 FOR AI
   SetCommonAIEvents()
 
 FOR BOTH
   CT_Skeleton()
-  CT_ProbesAll() // TEMPORARY
 
 END
