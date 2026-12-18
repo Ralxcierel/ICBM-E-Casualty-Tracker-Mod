@@ -1,7 +1,14 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2 SIGNED OFF by the developer (2026-12-18).** Phase 3 plan (`PHASE3_PLAN.md`) APPROVED as written (2026-12-18). D13: a MIRV counts as one launch. D15: same popup. Still open, none blocking 3.1-3.2: D14 (counter layout, needed for 3.3), Q4 (defensive nukes), Q5 (chem/bio/EMP), A6-A9. No Phase 3 code yet. All planned steps are done and tested in Conquest and Standoff:
+**Phase 3, step 3.1 (probe P10) BUILT, awaiting the developer's in-game test (2026-12-18).** Phase 2 SIGNED OFF by the developer (2026-12-18). Phase 3 plan (`PHASE3_PLAN.md`) APPROVED as written (2026-12-18). D13: a MIRV counts as one launch. D15: same popup. Still open, none blocking 3.1-3.2: D14 (counter layout, needed for 3.3), Q4 (defensive nukes), Q5 (chem/bio/EMP), A6-A9.
+
+- **P10 (TEMPORARY, step 3.1, not yet tested):** `Maps/Events/CasualtyTracker_P10.txt` holds `CT_P10(string M)` and `CT_P10Setup()`, which registers `on each Launched NUKE ->(string M) CT_P10(M)` (the P2 form). In all 10 faction files: ints `CT_P10Launches` (every Launched NUKE) and `CT_P10Heads` (name is one of the 6 MIRV warhead definitions, Missile_defs.txt:2701-3010), strings `CT_P10Name1/2/3` (last 3 names, newest first; at most 31 characters), a USE line after the existing two and `CT_P10Setup()` after `CT_LossSetup()` under FOR BOTH. Answers A6 (do warhead releases fire Launched?) and A7 (which names NUKE reports). Reading guide in the file header.
+  - Review: self-review + 1 independent round: no bugs. Its 4 nits were comment fixes (max name length 31, some MIRVs carry 8 or 12 heads, a looser citation, save right after each launch); applied, not re-reviewed (comments only).
+  - Saves: P10 saves won't load once P10 is removed (throwaway games). Phase 2 saves loaded with this build won't count launches (trigger registered at game start only).
+  - Test asked for: new Conquest game; one plain nuke, save; one MIRV (3x/6x...), save; a defensive nuclear interceptor if possible, save; report the slots.
+
+Phase 2 summary. All planned steps are done and tested in Conquest and Standoff:
 - 2.1: Phase 1 probes removed.
 - 2.2: probe P8 run and removed.
 - 2.3: per-type loss counters for units and buildings, plus the test display.
@@ -113,4 +120,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-On the developer's go-ahead: step 3.1 (probe P10: MIRV warhead releases and which names `Launched NUKE` reports).
+The developer runs the P10 test (checklist above) and reports the save slots; Claude reads `CT_P10*` from each faction in `SAVES/<slot>/world.txt` and answers A6/A7. Then, on the go-ahead: step 3.2 (remove P10, add the total and the MIRV rule).

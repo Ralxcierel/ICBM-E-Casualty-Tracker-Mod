@@ -1,0 +1,63 @@
+// CasualtyTracker: TEMPORARY Phase 3 probe P10 (PHASE3_PLAN.md step 3.1, 2026-12-18).
+// Questions:
+//   A6: when a MIRV releases its warheads, does the owner get another Launched event, one per
+//       warhead? The 6 warhead definitions (Units/Missile_defs.txt:2701, 2752, 2806, 2910, 2961,
+//       3010 in the game install) are their own [MISSILE] entries with Type "Nuke".
+//   A7: which missile names does "Launched NUKE" actually report (offensive only, or also
+//       defensive nuclear interceptors, nuclear torpedoes, EMP)?
+// Per faction, P10 counts every Launched NUKE event (CT_P10Launches), counts separately those
+// whose name is one of the 6 warhead names (CT_P10Heads), and keeps the last 3 names seen
+// (CT_P10Name1 = newest, CT_P10Name3 = oldest). Each name is one missile definition name
+// (31 characters at most in Missile_defs.txt), well under the ~100-character save limit.
+// Results are read from the faction files' CT_P10 globals in SAVES/<slot>/world.txt.
+// HOW TO READ IT (save after each launch):
+//   - A plain nuke: Launches +1, Heads +0, Name1 = its definition name.
+//   - A MIRV: if Launches rises by 1 and Heads stays flat, the release fires nothing (A6 false).
+//     If Heads rises by the warhead count (3x... = 3, 6x... = 6; some carry 8 or 12), the
+//     release fires Launched for each warhead (A6 true), and step 3.2 skips the 6 names (D13).
+//   - A defensive interceptor (or torpedo, EMP): its name showing up in Name1-3 means NUKE
+//     matches it (A7, input for Q4/Q5).
+//   AI launches between saves also count, and only 3 names are kept, so save right after
+//   each launch and compare the names, not only the counts.
+// Delete this file, its USE line, the CT_P10 globals and the CT_P10Setup() call in the faction
+// files after the test. Saves made with P10 installed won't load once it's removed.
+//
+// ORDER MATTERS: each block is defined above the lines that call it (ch15).
+
+// String parameter compared with ==: Scenario/LIB/Invasion_ext.txt:68, and CT_CountUnit(string T)
+// in CasualtyTracker.txt (in-game, Phase 2). A string set from another string:
+// Scenario/LIB/Invasion_ext.txt:299 (in a def), ch15 "Operators",
+// and CT_P9LastOdd = TYPE(Lost) (in-game, P9). ++ on a global int: CT_P9 (in-game).
+// One if per warhead name (no OR chain): the names are distinct, so at most one matches.
+BLOCK CT_P10(string M)
+  CT_P10Launches++
+  if (M=="250kt ICBM MIRV warhead")
+    CT_P10Heads++
+  end
+  if (M=="500kt ICBM MIRV warhead")
+    CT_P10Heads++
+  end
+  if (M=="1M ICBM MIRV warhead")
+    CT_P10Heads++
+  end
+  if (M=="500kt MRBM MIRV warhead")
+    CT_P10Heads++
+  end
+  if (M=="250kt MRBM MIRV warhead")
+    CT_P10Heads++
+  end
+  if (M=="100kt MRBM MIRV warhead")
+    CT_P10Heads++
+  end
+  CT_P10Name3 = CT_P10Name2
+  CT_P10Name2 = CT_P10Name1
+  CT_P10Name1 = M
+END
+
+// Called from FOR BOTH, the last section, so the trigger saves safely (probe P7).
+// "on each Launched NUKE ->(string M)" is the form probe P2 ran in-game (Phase 1), and it gave
+// the missile's definition name (e.g. "500kt nuke_heavy", Units/Missile_defs.txt:1959).
+// Launched is sent to the launcher's owner (ch16), so each faction counts its own launches.
+BLOCK CT_P10Setup()
+  on each Launched NUKE ->(string M) CT_P10(M)
+END
