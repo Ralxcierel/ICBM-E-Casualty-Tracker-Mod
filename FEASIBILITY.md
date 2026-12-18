@@ -255,5 +255,5 @@ Smaller in-game unknowns get checked later:
 
 ## Developer decisions (2026-12-18)
 
-Recorded in CLAUDE.md under "Decisions made". In short: option A; Blitz unsupported; game-time timer OK; probes approved; cities are a separate category; warheads counted at launch; population tracked, per-enemy attribution optional; captures count as lost; single-player first; a conflict runs from war declaration to ceasefire, per faction pair where possible. Still open: live display vs end-of-war summary (needed by Phase 6).
+Recorded in CLAUDE.md under "Decisions made". In short: option A; Blitz unsupported; game-time timer OK; probes approved; cities are a separate category; warheads counted at launch; population tracked, per-enemy attribution optional; captures are ignored, not counted as lost (corrected 2026-12-18 to match CLAUDE.md D7); single-player first; a conflict runs from war declaration to ceasefire, per faction pair where possible. Still open: live display vs end-of-war summary (needed by Phase 6).
 

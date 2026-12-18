@@ -1,6 +1,6 @@
 # Phase 2 plan: units, buildings and cities lost (APPROVED 2026-12-18)
 
-Date: 2026-12-18. Status: **approved by the developer as written (2026-12-18): D8-D10 take the recommended options. Q1-Q3 are still open. No Phase 2 code has been written yet.**
+Date: 2026-12-18. Status: **approved by the developer as written (2026-12-18): D8-D10 take the recommended options. Q1-Q3 answered the same day (see section 6). No Phase 2 code has been written yet.**
 
 Source tags are the same as in `FEASIBILITY.md`:
 - **[GAME]**: a shipped game file. Paths are relative to the game install.
@@ -184,7 +184,7 @@ Standard test game: Atomic Earth, **Conquest**. Then the same quick check in **S
 6. Save (SAVE1), keep playing 2 minutes, save again (SAVE2), then load SAVE1. **Expect:** it loads, and counts keep rising after the reload.
 7. Tell me the slots. I'll read all 10 factions' counters and `CT_LastOther` from the saves.
 8. Repeat steps 1-2 in **Standoff**.
-9. **Open from P6:** if the new-game screen offers a mode **besides** Blitz, Conquest and Standoff (a plain or classic skirmish), do steps 1-2 there too. **[QUESTION Q3]**
+9. ~~Plain skirmish check~~: not needed. The game has only Blitz, Standoff and Conquest, in single-player and multiplayer (developer, 2026-12-18, Q3). P6 is closed.
 
 Step 2.1 alone is checked by step 1 plus the minute message. If P8 is run, the save from step 7 gives its result.
 
@@ -198,9 +198,9 @@ Step 2.1 alone is checked by step 1 plus the minute message. If P8 is run, the s
 - **[ASSUMPTION A3]** Cities may never fire `Destroyed`. The test settles it.
 - **[ASSUMPTION A4]** About 73 string compares per loss cost nothing noticeable, and 75 more ints plus 1 short string per faction don't upset the save.
 - **[ASSUMPTION A5]** Units of other mods, and missiles if `Destroyed anything` includes them, land in `Other`. `CT_LastOther` shows which.
-- **[QUESTION Q1]** If the capture test (step 5) shows captures firing `Destroyed`, do you want them filtered in Phase 2, or noted and left for Phase 5?
-- **[QUESTION Q2]** `FEASIBILITY.md`'s closing summary says "captures count as lost", but `CLAUDE.md` D7 (later) says captures are **ignored**. I'm following `CLAUDE.md`. Should I correct the line in `FEASIBILITY.md`?
-- **[QUESTION Q3]** Does the new-game screen have a plain skirmish mode apart from Blitz, Conquest and Standoff? The game install has only those three `GameMode` folders. A mode with no folder would just be the base game.
+- **[QUESTION Q1] ANSWERED:** captures should be filtered out in Phase 2, ideally. If checklist step 5 shows captures firing `Destroyed`, a filter becomes step 2.4. How it filters (e.g. `OWNER(Lost)` on a dead unit, untested) will be raised as its own [DECISION] then.
+- **[QUESTION Q2]** `FEASIBILITY.md`'s closing summary says "captures count as lost", but `CLAUDE.md` D7 (later) says captures are **ignored**. I'm following `CLAUDE.md`. Should I correct the line in `FEASIBILITY.md`? **ANSWERED: yes, corrected.**
+- **[QUESTION Q3]** Does the new-game screen have a plain skirmish mode apart from Blitz, Conquest and Standoff? The game install has only those three `GameMode` folders. A mode with no folder would just be the base game. **ANSWERED: no. Only Blitz, Standoff and Conquest exist, in single-player and multiplayer.**
 
 ---
 
