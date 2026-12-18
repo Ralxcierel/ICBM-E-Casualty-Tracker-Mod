@@ -1,75 +1,38 @@
 // CasualtyTracker: TEMPORARY Phase 1 probes (FEASIBILITY.md, "Probes").
-// Delete this file, its USE line, the CT_ probe globals and the CT_Probes* calls in the
+// Delete this file, its USE line, the CT_ probe globals and the CT_ProbesAll call in the
 // faction files once the probe results are in. Text is hardcoded English because it is throwaway.
-// Results are kept in globals declared at the top of each faction file, so they are written
-// into save files as well as shown on screen.
 //
-// ORDER MATTERS: each block is defined above the "on ..." lines that call it
-// (see the note in CasualtyTracker.txt).
+// Done and removed: P1 (TYPE of a lost unit), P2 (missile name on launch), P3 (PARM read-back).
+// Still testing, with results kept as numbers in globals so a save carries them:
+//   P4  a faction's loss count survives save and reload
+//   P5  POPULATION vs ORIGINAL_POPULATION
+//   P6  the script runs in this game mode
+//   P7  the FOR BOTH layout survives save and reload with waiting triggers in every faction,
+//       and SelfID==PlayerID picks out the human player's faction
+//
+// ORDER MATTERS: each block is defined above the lines that call it (see CasualtyTracker.txt).
 
-// ---- Handlers, called by the triggers further down ----
-
-BLOCK CT_P1(unit Lost)
+// Every faction counts its own losses: Destroyed with no OF goes to the unit's owner (ch16).
+BLOCK CT_P7Lost(unit Lost)
   CT_ProbeLosses++
-  // Only the first 20 losses are shown and recorded: while a message is open, new ones are
-  // appended to it (ch16), and the saved list stays short. CT_ProbeLosses keeps the full count.
-  if (CT_ProbeLosses<=20)
-    CT_P1Types = CT_P1Types + TYPE(Lost) + "; "
-    Message "P1 lost: " + TYPE(Lost) + " (total " + CT_ProbeLosses + ")" Position TopLeft
-  end
 END
 
-BLOCK CT_P2(string Missile)
-  CT_P2Count++
-  // Capped at 20 like P1, so a big exchange can't grow the saved string without limit.
-  if (CT_P2Count<=20)
-    CT_P2Missiles = CT_P2Missiles + Missile + "; "
-    Message "P2 launched: " + Missile Position TopLeft
-  end
-END
-
-BLOCK CT_P3Send(unit Lost)
-  throw "CT_P3" PARM TYPE(Lost) PARM SelfID globally
-END
-
-BLOCK CT_P3Show(string LostType, int SenderID)
-  CT_P3Received = CT_P3Received + SenderID + ":" + LostType + "; "
-  Message "P3 received from faction " + SenderID + ": " + LostType Position TopLeft
-END
-
+// Every faction, once per game minute. Only the human player's faction shows the message.
 BLOCK CT_P4P5()
   CT_P6Minutes++
   CT_P5Pop = STAT("POPULATION", SelfID)
   CT_P5OrigPop = STAT("ORIGINAL_POPULATION", SelfID)
-  // Keep the first minute's figures too, so one save after a city capture shows before and after.
   if (CT_P6Minutes==1)
     CT_P5Pop0 = CT_P5Pop
     CT_P5OrigPop0 = CT_P5OrigPop
   end
-  Message "P4 losses counted: " + CT_ProbeLosses + ", P5 POPULATION " + CT_P5Pop + ", ORIGINAL_POPULATION " + CT_P5OrigPop Position TopLeft
+  if (SelfID==PlayerID)
+    Message "P4 losses counted: " + CT_ProbeLosses + ", minutes: " + CT_P6Minutes Position TopLeft
+  end
 END
 
-// ---- Trigger setup, called from the faction files ----
-
-// Runs for the human player's faction (FOR PLAYER).
-BLOCK CT_ProbesPlayer()
-  // P1: does TYPE() still name a unit captured from a Destroyed event? (PASSED 2026-12-18)
-  // Destroyed with no OF is sent to the unit's owner (ch16). Capture: Main-9/EVENTS/China.txt:340.
-  on each Destroyed anything ->(unit Lost) CT_P1(Lost)
-
-  // P2: does capturing the missile on Launched give its type name? (ch15, "Event embedded variables")
-  on each Launched NUKE ->(string Missile) CT_P2(Missile)
-
-  // P3: can a value sent with throw ... PARM be read back? (ch15 "Custom events", ch16 "Throw")
-  on each "CT_P3" ->(string LostType) ->(int SenderID) CT_P3Show(LostType, SenderID)
-
-  // P4 (counter survives save/load), P5 (population figures), P6 (script runs in this mode),
-  // once per game minute.
+// Called from FOR BOTH, so these triggers wait in every faction's script all game.
+BLOCK CT_ProbesAll()
+  on each Destroyed anything ->(unit Lost) CT_P7Lost(Lost)
   on each tick +MINUTES(1) CT_P4P5()
-END
-
-// Runs for each AI faction (FOR AI). Without EACH this fires once, for the first loss only,
-// so each AI faction sends at most one P3 message.
-BLOCK CT_ProbesAI()
-  on Destroyed anything ->(unit Lost) CT_P3Send(Lost)
 END

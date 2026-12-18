@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-Phase 1 (Skeleton + probes P1-P6): **implemented and reviewed (2 rounds, no blockers), awaiting the developer's in-game test.** Not done until the developer reports results.
+Phase 1 (Skeleton + probes): P1, P2 and P3 passed. **Probe build P7 is installed (2026-12-18) and awaiting the developer's test.** It puts every trigger in a last FOR BOTH section, keeps results as numbers only, and gates messages with SelfID==PlayerID. Still open: P4 (reload), P6 (Standoff, plain skirmish), P7 (layout survives save/reload).
 
 ## Done
 - Workspace set up: `CLAUDE.md` committed with the developer's scope answers:
@@ -51,6 +51,9 @@ Review history:
   - No vanilla save has a waiting trigger directly before a FOR switch; ours do whenever an AI's P3 trigger hasn't fired.
   - Vanilla saves never contain a non-empty FOR BOTH section, so how the saver writes one is unknown.
   - **Architecture impact (Phase 2):** every faction needs waiting triggers all game, so the faction-file layout must be proven to survive save/load. A [DECISION] is pending with the developer.
+- **P7 build review:** no blockers. Unknown: how the game writes a non-empty FOR BOTH section into a save; triggers could be filed under the wrong section, so counters stop after a reload. The test checks this.
+  - Known limit: another mod whose SetCommonAIEvents() leaves waiting triggers (e.g. SHADOW GOVERNMENT) would recreate the save bug.
+  - `Destroyed anything` also counts radars and other non-combat units; filter in Phase 2.
 - Phase 4 note: use `STAT("INITIAL_POPULATION")` / `INITIAL_ORIGINAL_POPULATION` as the baseline (Scenario/LIB/Common.txt:2,6), not first-minute samples.
 
 ## Open items

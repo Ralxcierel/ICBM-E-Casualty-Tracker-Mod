@@ -3,16 +3,22 @@
 // BLOCKs and USE lines (icbm-mod.com ch15, "USE (includes)"). Globals live in the faction files.
 // Every block name starts with CT_ so it can't clash with blocks from the game or other mods.
 //
-// ORDER MATTERS: a block must be defined above any "on ..." line that calls it, or the
-// file fails to load ("Error reading event"). Every block call in the shipped scripts follows this (ch15: "A call to a block not read yet stops the loading").
+// ORDER MATTERS: a block must be defined above any line that calls it, or the file fails
+// to load (ch15: "A call to a block not read yet stops the loading").
+//
+// These blocks run for EVERY faction (called from FOR BOTH; see the faction files for why).
+// A Message reaches every player's screen whichever faction's script shows it (ch16), so
+// anything meant for the human player is gated with SelfID==PlayerID.
+// PlayerID: built-in, documented in ch17; no shipped script uses it (probe P7 tests it).
 
 // TEMPORARY Phase 1 text, hardcoded English. Player-facing text moves to a language file in Phase 6.
 BLOCK CT_Heartbeat()
-  Message "CasualtyTracker: running" Position TopLeft
+  if (SelfID==PlayerID)
+    Message "CasualtyTracker: running" Position TopLeft
+  end
 END
 
-// Phase 1 skeleton: proves the mod's script runs in a normal skirmish.
-// Called from the FOR PLAYER section, so only the human player's faction shows it.
+// Phase 1 skeleton: proves the mod's script runs in a normal game.
 // Timer syntax: Scenario/Main/Main-1/EVENTS/China.txt:72 (on tick +MINUTES(1)) and :108 (ON EACH Tick).
 BLOCK CT_Skeleton()
   on each tick +MINUTES(1) CT_Heartbeat()
