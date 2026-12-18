@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 1 complete pending the developer's sign-off** (2026-12-18). The heartbeat shows in-game and every probe passed except a plain-skirmish run of P6, if the game has one apart from Conquest. Next: plan Phase 2 (units and buildings lost, per type) and present it for approval before writing code.
+**Phase 1 signed off by the developer (2026-12-18).** Next: Phase 2 (units and buildings lost, one counter per type). **Start by writing the Phase 2 plan and presenting it for approval; no Phase 2 code yet.** The probe file and probe globals are still installed; removing them is part of Phase 2's plan. Open item for Phase 2's test: a plain skirmish run of P6, if the game has one apart from Conquest.
 
 ## Done
 - Workspace set up: `CLAUDE.md` committed with the developer's scope answers:
