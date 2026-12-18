@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2, step 2.3: tested twice (2026-12-18). Counting, display, hosted units, save/load and Standoff PASS. Still untested: a city wiped out (A3) and a capture (D7).** Steps 2.1 and 2.2 done; P8 removed (33a499e). Plan: `PHASE2_PLAN.md` (D8-D10 in CLAUDE.md).
+**Phase 2, step 2.3: tested three times (2026-12-18). Counting, display, hosted units, save/load and Standoff PASS. Cities never fire Destroyed (A3 false). Whether captures fire Destroyed is not settled. Two decisions are pending with the developer (D11 cities, D12 captures).** Steps 2.1 and 2.2 done; P8 removed (33a499e). Plan: `PHASE2_PLAN.md` (D8-D10 in CLAUDE.md).
 
 - **2.3 test 1 (SAVE1 Conquest, SAVE2 = 2 minutes later; both load, with long message on screen):**
   - Counting PASS: North America's per-type counters sum exactly to its totals (units 117, buildings 3). All 10 starting armies counted: Army_Division 8 at SAVE1 and 10 at SAVE2 (the last 2 died between saves; Air_Transport stayed 6). All 10 factions count; CT_L_Other = 0 and CT_CitiesLost = 0 everywhere (no missiles or unknown types fall through).
@@ -12,6 +12,9 @@
   - The developer's impression that the carrier was under-counted came from a popup taken before the carrier and the transport were lost (units 10 at 12:54; units 49 in the save).
   - Non-war losses (the transport that ran out of range) count. Scoping counts to a war is Phase 5.
   - Still to test: a city wiped out (A3), and a capture without destruction (D7, step 2.4 if it counts).
+- **2.3 test 3 (SAVE1 Conquest: one of the player's regions completely destroyed, two regions captured):**
+  - **A3 FALSE:** CT_CitiesLost = 0 and CT_L_Other = 0, so a wiped-out city does not fire Destroyed. The city category needs another source: **[DECISION D11] pending.**
+  - **Captures: inconclusive.** The player's totals are units 91, buildings 29 (Missile_Silo 11, Fixed_LW_radar 8, Security_Checkpoint 5, Army_Base 3, Airport 1, Tactical_Airbase 1). The save can't show which of these were destroyed and which were taken in the captured regions. Unit records aren't in world.txt; it lists cities with `OriginalOwner 0` after Dallas and Houston, which points to captured cities. **[DECISION D12] pending:** a probe that counts "Destroyed" events for units still alive (`HEALTH(x)>0`, shipped in Scenario/LIB/Invasion.txt:151), or a direct filter.
 - 2.3: each faction file declares 71 `CT_L_<type>` ints, `CT_CitiesLost`, `CT_L_Other`, `CT_UnitsLost`, `CT_BuildingsLost` and the TEMPORARY string `CT_LastOther`; `CT_LossSetup()` is called from FOR BOTH. `Maps/Events/CasualtyTracker.txt` holds `CT_CountUnit`, `CT_CountBuilding`, `CT_CountLoss`, `CT_LossSetup`, `CT_ShowLosses`; `CT_Heartbeat` now shows the losses (D10). info.txt 0.2. The repetitive code was generated from the game's Units.txt by a throwaway script (not in the repo).
 - Review: self-review + 1 independent round, no bugs. Fixed: ch15 citation for string building. Open risks for the test: A1 (`Destroyed inactive anything` parse), a long on-screen message during save, saving an empty `CT_LastOther`.
 - Display deviation from the plan: one line, not two (a string can't span lines, ch15).
