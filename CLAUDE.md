@@ -95,7 +95,7 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 - **D4** Cities (`VirtualCity`) are their own category, apart from units and buildings. Buildings use a hand-written type list.
 - **D5** Warheads count as **launched** (expended resources), not detonated.
 - **D6** Track population lost. Attributing it to a specific enemy in a multi-front war is optional, only if the game makes it practical.
-- **D7** If units or cities can be captured, a capture counts as lost for the old owner.
+- **D7** Captures (cities and regions changing hands) are **ignored**, not counted as losses. Only destroyed units, buildings and cities count. P5 still checks whether a capture moves the population figures.
 
 ## Commands
 

@@ -1,0 +1,23 @@
+// CasualtyTracker: replaces the game's faction events file for Atomic Earth
+// (loaded by Maps/EarthRRUltra.txt with Events FromFile). All 10 faction files are identical,
+// as in the base game. The game's original lines are kept unchanged:
+//   USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt", then FOR AI / SetCommonAIEvents().
+
+// Globals must come before any USE or BLOCK (icbm-mod.com ch15, "Variables").
+def int CT_ProbeLosses = 0 // TEMPORARY, Phase 1 probe P1/P4 counter
+
+USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
+USE "Maps/Events/CasualtyTracker.txt"
+USE "Maps/Events/CasualtyTracker_Probes.txt" // TEMPORARY, Phase 1 probes
+
+FOR AI
+  SetCommonAIEvents()
+  CT_ProbesAI() // TEMPORARY
+
+FOR PLAYER
+  CT_Skeleton()
+  CT_ProbesPlayer() // TEMPORARY
+
+FOR BOTH
+
+END

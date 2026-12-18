@@ -1,0 +1,4 @@
+ICBM MOD "CasualtyTracker"
+Version "0.1"
+Description "Tracks what each side loses in a war: units, buildings, cities, warheads launched and population. Phase 1 test build."
+GameVersion "1.2.0"

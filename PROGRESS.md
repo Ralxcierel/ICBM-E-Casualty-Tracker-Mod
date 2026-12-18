@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-Phase 0 complete: the developer reviewed the memo and approved option A plus decisions D1-D7 (recorded in CLAUDE.md). The Phase 1 plan was presented on 2026-12-18 and is **awaiting approval**. No mod code exists yet.
+Phase 1 (Skeleton + probes P1-P6): **implemented and reviewed (2 rounds, no blockers), awaiting the developer's in-game test.** Not done until the developer reports results.
 
 ## Done
 - Workspace set up: `CLAUDE.md` committed with the developer's scope answers:
@@ -18,9 +18,20 @@ Phase 0 complete: the developer reviewed the memo and approved option A plus dec
 - `GetFactionCasualties` counts population, not units.
 - Biggest risk: whether `TYPE()` works on a just-destroyed unit (probe P1).
 
+## Phase 1 files
+- `info.txt`
+- `Maps/EarthRRUltraV3.virtual/Events/<10 factions>.txt`: originals plus the CT_ global, USEs and calls
+- `Maps/Events/CasualtyTracker.txt`: heartbeat
+- `Maps/Events/CasualtyTracker_Probes.txt`: TEMPORARY; remove after the probes, along with the lines marked TEMPORARY in the faction files
+
+Review history:
+- Round 1: no blockers. Capped P1 messages at 20 (open messages append into one box) and removed a `|` from the message text.
+- Round 2: no blockers. Added a comment marking the heartbeat text as temporary.
+
 ## Open items
 - [DECISION] Live display vs end-of-war summary: still open, needed by Phase 6.
-- Phase 1 plan items awaiting approval: mod name/folder, `CT_` prefix, a shared library in `Maps/Events/`, temporary English probe text, Atomic Earth only.
+- Save risk: a save made with the probes may keep triggers that call CT_ probe blocks. Removing the probes file could break such saves. Use throwaway games.
+- Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-Developer approves the Phase 1 plan. Then implement `info.txt`, the 10 Atomic Earth faction files, the skeleton library and the probe script, and hand over the test checklist.
+Developer runs the Phase 1 test checklist and reports P1-P6 results. Phase 2 design depends on P1 (TYPE() on a destroyed unit).
