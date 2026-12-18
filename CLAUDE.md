@@ -9,6 +9,7 @@ A mod for **ICBM: Escalation** that tracks the cost of a war while it lasts, per
 - units lost, **one counter per unit type**
 - buildings lost, **one counter per building type**
 - nuclear warheads used, **one counter per warhead type**
+- cities lost, as **their own category** (separate from units and buildings)
 - population lost (may be hard to track; investigate in Phase 0)
 
 The mod will be built on the game's **event script** system. It does not modify the engine. Whether that system can do everything the mod needs is still **unverified**. Phase 0 settles it.
@@ -81,9 +82,20 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 
 ## Open decisions (mine to make, so ask)
 
-- [ ] What counts as "a conflict": one war between two factions, or each faction's total since it first entered a war?
+- [x] What counts as "a conflict": the period from a declared war to a ceasefire, tracked per faction pair where possible.
 - [ ] Live display vs. end-of-war summary only, or both?
-- [ ] Single-player only, or multiplayer-safe?
+- [x] Single-player only, or multiplayer-safe? **Single-player first.**
+
+## Decisions made (2026-12-18, after Phase 0 memo)
+
+- **D1** Hook: replace the per-faction events files (`Maps/<map>.virtual/Events/<Faction>.txt`), keeping their original lines.
+- **D2** Blitz mode stays unsupported for now.
+- **Timer** Game-time intervals are fine.
+- **D3** Probes P1-P6 go into Phase 1 as a separate, temporary test script.
+- **D4** Cities (`VirtualCity`) are their own category, apart from units and buildings. Buildings use a hand-written type list.
+- **D5** Warheads count as **launched** (expended resources), not detonated.
+- **D6** Track population lost. Attributing it to a specific enemy in a multi-front war is optional, only if the game makes it practical.
+- **D7** If units or cities can be captured, a capture counts as lost for the old owner.
 
 ## Commands
 

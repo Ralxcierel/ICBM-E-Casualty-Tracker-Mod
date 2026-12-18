@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-Phase 0 (Recon): memo written, **awaiting developer review**. No mod code exists yet.
+Phase 0 complete: the developer reviewed the memo and approved option A plus decisions D1-D7 (recorded in CLAUDE.md). The Phase 1 plan was presented on 2026-12-18 and is **awaiting approval**. No mod code exists yet.
 
 ## Done
 - Workspace set up: `CLAUDE.md` committed with the developer's scope answers:
@@ -18,16 +18,9 @@ Phase 0 (Recon): memo written, **awaiting developer review**. No mod code exists
 - `GetFactionCasualties` counts population, not units.
 - Biggest risk: whether `TYPE()` works on a just-destroyed unit (probe P1).
 
-## Open items (verbatim from FEASIBILITY.md "Decisions for you")
-- [DECISION] D1 hook approach (recommend option A, faction files)
-- [DECISION] D2 maps and modes (Atomic Earth first? Blitz unsupported?)
-- [QUESTION] Is a game-time "every 60 s" OK for Phase 1?
-- [DECISION] D3 add probes P1-P6 to Phase 1?
-- [DECISION] D4 building list; how cities count
-- [DECISION] D5 warheads: launched, detonated, or both
-- [DECISION] D6 population measure (pending P5)
-- [DECISION] D7 do captured units count as lost?
-- [DECISION] From CLAUDE.md: conflict definition, display mode, single-player vs multiplayer
+## Open items
+- [DECISION] Live display vs end-of-war summary: still open, needed by Phase 6.
+- Phase 1 plan items awaiting approval: mod name/folder, `CT_` prefix, a shared library in `Maps/Events/`, temporary English probe text, Atomic Earth only.
 
 ## Next step
-Developer reviews `FEASIBILITY.md` and answers the decisions. Then the Phase 1 plan (skeleton, plus probes if D3 is yes).
+Developer approves the Phase 1 plan. Then implement `info.txt`, the 10 Atomic Earth faction files, the skeleton library and the probe script, and hand over the test checklist.

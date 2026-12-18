@@ -250,3 +250,10 @@ Smaller in-game unknowns get checked later:
 - Ch11 (missions and `ScenarioInfo`) and ch12. Ch12's language files are needed for Phase 6 (Display), its `info.txt` keywords for Phase 7 (Release). Neither is needed before Phase 1.
 - Whether ch17 documents a way to update one element of a set in place (only matters for per-type counter design 2).
 - How `DLC/DLC_2/MAPS/ExpandedUSA.txt` loads its events. The file is unreadable (encrypted or binary).
+
+---
+
+## Developer decisions (2026-12-18)
+
+Recorded in CLAUDE.md under "Decisions made". In short: option A; Blitz unsupported; game-time timer OK; probes approved; cities are a separate category; warheads counted at launch; population tracked, per-enemy attribution optional; captures count as lost; single-player first; a conflict runs from war declaration to ceasefire, per faction pair where possible. Still open: live display vs end-of-war summary (needed by Phase 6).
+
