@@ -1,8 +1,10 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2, step 2.1 (remove the Phase 1 probes) DONE: in-game test PASSED (2026-12-18).** Next is step 2.2 (probe P8), which needs the developer's go-ahead. Plan: `PHASE2_PLAN.md`, approved as written (D8-D10 recorded in CLAUDE.md).
+**Phase 2, step 2.2 (temporary probe P8) implemented and reviewed; AWAITING the developer's in-game test (2026-12-18).** Step 2.1 passed. Plan: `PHASE2_PLAN.md`, approved as written (D8-D10 recorded in CLAUDE.md).
 
+- Step 2.2 added `Maps/Events/CasualtyTracker_P8.txt` plus, in all 10 faction files, the TEMPORARY globals CT_P8Seen/CT_P8Hit, a USE line and a `CT_P8Setup()` call under FOR BOTH. PASS if CT_P8Hit == CT_P8Seen > 0 in the save. 0/0 is inconclusive (no entrenched/mobile army was lost). Self-review plus 1 independent review round: no bugs; added two citation comments.
+- Saves made with P8 installed will not load once P8 is removed (throwaway games).
 - Step 2.1 removed `Maps/Events/CasualtyTracker_Probes.txt`, its USE line, the 6 probe globals and the `CT_ProbesAll()` call from all 10 faction files (still byte-identical). Two comments were reworded (the ~100-character save limit note; "probe P7 confirmed" PlayerID). Self-review plus 1 independent review round: no bugs.
 - **Step 2.1 test (SAVE1 new Conquest game, SAVE2 = SAVE1 reloaded):** no errors; the "running" message shows each minute. Both saves have no probe lines or CT_ globals, and the CT_Heartbeat trigger sits under FOR BOTH in all 10 factions.
 - **Saves made with the Phase 1 build will no longer load** (they USE the deleted probe file). Use new games.
@@ -79,4 +81,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-On the developer's go-ahead: step 2.2 (temporary probe P8, PRINCIPAL_TYPE on a destroyed army variant), then 2.3 (per-type counters).
+Developer tests P8 and reports save slots; Claude reads CT_P8Seen/CT_P8Hit. Then remove P8 and, on the go-ahead, step 2.3 (per-type counters).
