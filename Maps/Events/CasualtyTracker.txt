@@ -360,8 +360,16 @@ END
 // TEMPORARY Phase 2 test display (D10), hardcoded English; the real display is Phase 6.
 // Shows the totals, then every type with at least one loss, on one line (ch15: a string literal
 // cannot span lines). String + int, and = on strings: ch15 "Operators"; probe P4 message.
+// Txt starts empty and the totals are added by assignment: in-game (2026-12-18) the ints in a
+// "def string Txt = ... + int" initializer came out blank, while "Txt = Txt + "text" + int" worked,
+// so each total gets its own line of exactly that form. "" literal: Scenario/LIB/Invasion.txt:152,
+// and CT_LastOther = "" in the faction files (loaded in-game).
 BLOCK CT_ShowLosses()
-  def string Txt = "units " + CT_UnitsLost + ", buildings " + CT_BuildingsLost + ", cities " + CT_CitiesLost + ", other " + CT_L_Other
+  def string Txt = ""
+  Txt = Txt + "units " + CT_UnitsLost
+  Txt = Txt + ", buildings " + CT_BuildingsLost
+  Txt = Txt + ", cities " + CT_CitiesLost
+  Txt = Txt + ", other " + CT_L_Other
   if (CT_L_Central_Command_Bunker>0)
     Txt = Txt + ", Central_Command_Bunker " + CT_L_Central_Command_Bunker
   end

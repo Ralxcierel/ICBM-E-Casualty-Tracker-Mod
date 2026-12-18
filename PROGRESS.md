@@ -1,8 +1,12 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2, step 2.3 (per-type loss counters + test display) implemented and reviewed; AWAITING the developer's in-game test (2026-12-18).** Steps 2.1 and 2.2 done; P8 removed (33a499e). Plan: `PHASE2_PLAN.md` (D8-D10 in CLAUDE.md).
+**Phase 2, step 2.3: first in-game test done (2026-12-18). Counting works; a display bug is fixed and AWAITING a retest.** Steps 2.1 and 2.2 done; P8 removed (33a499e). Plan: `PHASE2_PLAN.md` (D8-D10 in CLAUDE.md).
 
+- **2.3 test 1 (SAVE1 Conquest, SAVE2 = 2 minutes later; both load, with long message on screen):**
+  - Counting PASS: North America's per-type counters sum exactly to its totals (units 117, buildings 3). All 10 starting armies counted: Army_Division 8 at SAVE1 and 10 at SAVE2 (the last 2 died between saves; Air_Transport stayed 6). All 10 factions count; CT_L_Other = 0 and CT_CitiesLost = 0 everywhere (no missiles or unknown types fall through).
+  - Display BUG (fixed, not yet retested): the totals showed blank ("units , buildings , ..."). Ints inside a `def string Txt = "..." + int` initializer render empty; `Txt = Txt + "..." + int` renders fine. Fix: `Txt = ""`, then one append per total. Fresh independent review: no bugs; the one-append-per-int form was its suggestion.
+  - Not yet reported: hosted plane destroyed with its host (A1), a city wiped out (A3), capture (step 5), Standoff (step 7).
 - 2.3: each faction file declares 71 `CT_L_<type>` ints, `CT_CitiesLost`, `CT_L_Other`, `CT_UnitsLost`, `CT_BuildingsLost` and the TEMPORARY string `CT_LastOther`; `CT_LossSetup()` is called from FOR BOTH. `Maps/Events/CasualtyTracker.txt` holds `CT_CountUnit`, `CT_CountBuilding`, `CT_CountLoss`, `CT_LossSetup`, `CT_ShowLosses`; `CT_Heartbeat` now shows the losses (D10). info.txt 0.2. The repetitive code was generated from the game's Units.txt by a throwaway script (not in the repo).
 - Review: self-review + 1 independent round, no bugs. Fixed: ch15 citation for string building. Open risks for the test: A1 (`Destroyed inactive anything` parse), a long on-screen message during save, saving an empty `CT_LastOther`.
 - Display deviation from the plan: one line, not two (a string can't span lines, ch15).
@@ -80,4 +84,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-Developer runs the step 2.3 checklist (PHASE2_PLAN.md section 5) and reports save slots; Claude reads all 10 factions' counters. If captures fire Destroyed, plan step 2.4 (capture filter).
+Developer retests the display and the remaining checklist items (hosted plane, city, capture, Standoff). If captures fire Destroyed, plan step 2.4 (capture filter).
