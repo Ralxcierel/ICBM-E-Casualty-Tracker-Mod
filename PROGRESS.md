@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2, step 2.3: tested three times (2026-12-18). Counting, display, hosted units, save/load and Standoff PASS. Cities never fire Destroyed (A3 false). Whether captures fire Destroyed is not settled. D11: cities deferred to Phase 4. D12: temporary probe P9 (captures) implemented and reviewed, AWAITING the developer's test.** Steps 2.1 and 2.2 done; P8 removed (33a499e). Plan: `PHASE2_PLAN.md` (D8-D10 in CLAUDE.md).
+**Phase 2, step 2.3: tested three times (2026-12-18). Counting, display, hosted units, save/load and Standoff PASS. Cities never fire Destroyed (A3 false). Whether captures fire Destroyed is not settled. D11: cities deferred to Phase 4. D12: probe P9 run; captures do NOT fire Destroyed (one open question on Central-South Asia below). P9 still installed.** Steps 2.1 and 2.2 done; P8 removed (33a499e). Plan: `PHASE2_PLAN.md` (D8-D10 in CLAUDE.md).
 
 - **2.3 test 1 (SAVE1 Conquest, SAVE2 = 2 minutes later; both load, with long message on screen):**
   - Counting PASS: North America's per-type counters sum exactly to its totals (units 117, buildings 3). All 10 starting armies counted: Army_Division 8 at SAVE1 and 10 at SAVE2 (the last 2 died between saves; Air_Transport stayed 6). All 10 factions count; CT_L_Other = 0 and CT_CitiesLost = 0 everywhere (no missiles or unknown types fall through).
@@ -17,6 +17,13 @@
   - **Captures: inconclusive.** The player's totals are units 91, buildings 29 (Missile_Silo 11, Fixed_LW_radar 8, Security_Checkpoint 5, Army_Base 3, Airport 1, Tactical_Airbase 1). The save can't show which of these were destroyed and which were taken in the captured regions. Unit records aren't in world.txt; it lists cities with `OriginalOwner 0` after Dallas and Houston, which points to captured cities. D12 (developer): probe first.
 - **P9 (TEMPORARY):** `Maps/Events/CasualtyTracker_P9.txt` plus, in all 10 faction files, the globals CT_P9Seen/Alive/NotMine and CT_P9LastOdd, a USE line and a `CT_P9Setup()` call. It listens to plain and INACTIVE Destroyed and counts events whose unit has HEALTH>0 or an OWNER other than SelfID. The reading guide is in the file header: a control kill first, then saves A and B around a capture, compared for both the old owner and the capturer. Review: 2 independent rounds, no code bugs. Round 1 added the INACTIVE trigger and the before/after reading. Round 2 added the Seen-vs-visible-kills check and the capturer side; that last comment-only change was not re-reviewed.
 - If captures fire Destroyed: step 2.4 (filter), with its method as a new [DECISION].
+- **P9 result (SAVE1 = A before a capture of a player region, SAVE2 = B after; new Conquest game):**
+  - Control PASS: across all 10 factions, 384 Destroyed events and CT_P9Alive = CT_P9NotMine = 0 in both saves. HEALTH and OWNER give dead-unit answers on real kills, and nothing counted was alive or re-owned.
+  - Consistency: in every faction, CT_P9Seen == CT_UnitsLost + CT_BuildingsLost (each event counted once, nothing in Other or cities).
+  - Player (North America), A to B: only Fixed_LW_radar +1. The developer reports buildings destroyed in the region after its capture were counted, and that is all that rose: **the capture itself added nothing. No filter needed (step 2.4 not required).**
+  - Cities: 0 everywhere again (matches D11).
+  - **Open question:** Central-South Asia jumped from units 1 / buildings 0 to 16 / 11 between A and B (Security_Checkpoint 10, Army_Base 1, Army_Division 2, Air_Transport 3, Attack_Helicopter 5, Cruiser 1, Fighter 1, Spec_Ops_Helicopter 2, Submarine 1), all with Alive/NotMine 0. The developer should confirm this was real destruction (e.g. a strike), not a capture of CSA regions.
+  - Other A-to-B changes are single kills (EU, RU Attack +1; MENA Destroyer +1; SSA Army_Division +1).
 - 2.3: each faction file declares 71 `CT_L_<type>` ints, `CT_CitiesLost`, `CT_L_Other`, `CT_UnitsLost`, `CT_BuildingsLost` and the TEMPORARY string `CT_LastOther`; `CT_LossSetup()` is called from FOR BOTH. `Maps/Events/CasualtyTracker.txt` holds `CT_CountUnit`, `CT_CountBuilding`, `CT_CountLoss`, `CT_LossSetup`, `CT_ShowLosses`; `CT_Heartbeat` now shows the losses (D10). info.txt 0.2. The repetitive code was generated from the game's Units.txt by a throwaway script (not in the repo).
 - Review: self-review + 1 independent round, no bugs. Fixed: ch15 citation for string building. Open risks for the test: A1 (`Destroyed inactive anything` parse), a long on-screen message during save, saving an empty `CT_LastOther`.
 - Display deviation from the plan: one line, not two (a string can't span lines, ch15).
@@ -94,4 +101,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-Developer runs P9 (new game): control kill, save A before a capture, save B after, notes what was in the region and what visibly died. Claude compares A/B. Then remove P9; if captures fire Destroyed, plan step 2.4; then Phase 2 sign-off.
+Developer confirms what hit Central-South Asia between SAVE1 and SAVE2. If it was destruction: remove P9, then Phase 2 sign-off. If it was a capture: step 2.4 (filter) after all.
