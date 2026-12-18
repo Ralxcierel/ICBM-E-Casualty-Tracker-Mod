@@ -4,7 +4,18 @@
 //   USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt", then FOR AI / SetCommonAIEvents().
 
 // Globals must come before any USE or BLOCK (icbm-mod.com ch15, "Variables").
-def int CT_ProbeLosses = 0 // TEMPORARY, Phase 1 probe P1/P4 counter
+// TEMPORARY Phase 1 probe results. Global values are written into save files
+// (SAVES/<slot>/world.txt), so results can be read from a save.
+def int CT_ProbeLosses = 0      // P1/P4: own losses counted
+def string CT_P1Types = ""      // P1: TYPE() of the first 20 losses
+def string CT_P2Missiles = ""   // P2: captured missile value, first 20 nuke launches
+def int CT_P2Count = 0          // P2: nuke launches counted
+def string CT_P3Received = ""   // P3: values received from AI factions
+def int CT_P5Pop = 0            // P5: STAT POPULATION at the last game minute
+def int CT_P5OrigPop = 0        // P5: STAT ORIGINAL_POPULATION at the last game minute
+def int CT_P5Pop0 = 0           // P5: STAT POPULATION at the first game minute
+def int CT_P5OrigPop0 = 0       // P5: STAT ORIGINAL_POPULATION at the first game minute
+def int CT_P6Minutes = 0        // P6: game minutes the player's script has run
 
 USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"

@@ -38,6 +38,8 @@ Review history:
 - Every docs-only construct (Launched capture, custom-event capture, throw with two PARMs) parsed; the save shows them rebuilt.
 - P3: 4 AI factions have fired their send trigger. Whether the player received the values has to be confirmed on screen.
 - P2, P4 (reload), P5: pending.
+- **Probes now store their results in globals** (2 review rounds, no blockers). Read them in the player faction's block (`Active true AI false`) of `SAVES/<slot>/world.txt`. Saves from earlier builds will probably not load; use new games.
+- Phase 4 note: use `STAT("INITIAL_POPULATION")` / `INITIAL_ORIGINAL_POPULATION` as the baseline (Scenario/LIB/Common.txt:2,6), not first-minute samples.
 
 ## Open items
 - [DECISION] Live display vs end-of-war summary: still open, needed by Phase 6.

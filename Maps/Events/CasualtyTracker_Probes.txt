@@ -1,7 +1,8 @@
 // CasualtyTracker: TEMPORARY Phase 1 probes (FEASIBILITY.md, "Probes").
-// Delete this file, its USE line and the CT_Probes* calls in the faction files once
-// the probe results are in. Text is hardcoded English because it is throwaway.
-// Uses the global CT_ProbeLosses, declared at the top of each faction file.
+// Delete this file, its USE line, the CT_ probe globals and the CT_Probes* calls in the
+// faction files once the probe results are in. Text is hardcoded English because it is throwaway.
+// Results are kept in globals declared at the top of each faction file, so they are written
+// into save files as well as shown on screen.
 //
 // ORDER MATTERS: each block is defined above the "on ..." lines that call it
 // (see the note in CasualtyTracker.txt).
@@ -10,15 +11,21 @@
 
 BLOCK CT_P1(unit Lost)
   CT_ProbeLosses++
-  // Only the first 20 losses get a message: while a message is open, new ones are
-  // appended to it (ch16), so a big war would keep growing one box. P4 still shows the full count.
+  // Only the first 20 losses are shown and recorded: while a message is open, new ones are
+  // appended to it (ch16), and the saved list stays short. CT_ProbeLosses keeps the full count.
   if (CT_ProbeLosses<=20)
+    CT_P1Types = CT_P1Types + TYPE(Lost) + "; "
     Message "P1 lost: " + TYPE(Lost) + " (total " + CT_ProbeLosses + ")" Position TopLeft
   end
 END
 
 BLOCK CT_P2(string Missile)
-  Message "P2 launched: " + Missile Position TopLeft
+  CT_P2Count++
+  // Capped at 20 like P1, so a big exchange can't grow the saved string without limit.
+  if (CT_P2Count<=20)
+    CT_P2Missiles = CT_P2Missiles + Missile + "; "
+    Message "P2 launched: " + Missile Position TopLeft
+  end
 END
 
 BLOCK CT_P3Send(unit Lost)
@@ -26,18 +33,27 @@ BLOCK CT_P3Send(unit Lost)
 END
 
 BLOCK CT_P3Show(string LostType, int SenderID)
+  CT_P3Received = CT_P3Received + SenderID + ":" + LostType + "; "
   Message "P3 received from faction " + SenderID + ": " + LostType Position TopLeft
 END
 
 BLOCK CT_P4P5()
-  Message "P4 losses counted: " + CT_ProbeLosses + ", P5 POPULATION " + STAT("POPULATION", SelfID) + ", ORIGINAL_POPULATION " + STAT("ORIGINAL_POPULATION", SelfID) Position TopLeft
+  CT_P6Minutes++
+  CT_P5Pop = STAT("POPULATION", SelfID)
+  CT_P5OrigPop = STAT("ORIGINAL_POPULATION", SelfID)
+  // Keep the first minute's figures too, so one save after a city capture shows before and after.
+  if (CT_P6Minutes==1)
+    CT_P5Pop0 = CT_P5Pop
+    CT_P5OrigPop0 = CT_P5OrigPop
+  end
+  Message "P4 losses counted: " + CT_ProbeLosses + ", P5 POPULATION " + CT_P5Pop + ", ORIGINAL_POPULATION " + CT_P5OrigPop Position TopLeft
 END
 
 // ---- Trigger setup, called from the faction files ----
 
 // Runs for the human player's faction (FOR PLAYER).
 BLOCK CT_ProbesPlayer()
-  // P1: does TYPE() still name a unit captured from a Destroyed event?
+  // P1: does TYPE() still name a unit captured from a Destroyed event? (PASSED 2026-12-18)
   // Destroyed with no OF is sent to the unit's owner (ch16). Capture: Main-9/EVENTS/China.txt:340.
   on each Destroyed anything ->(unit Lost) CT_P1(Lost)
 
@@ -47,7 +63,8 @@ BLOCK CT_ProbesPlayer()
   // P3: can a value sent with throw ... PARM be read back? (ch15 "Custom events", ch16 "Throw")
   on each "CT_P3" ->(string LostType) ->(int SenderID) CT_P3Show(LostType, SenderID)
 
-  // P4 (counter survives save/load) and P5 (population figures), once per game minute.
+  // P4 (counter survives save/load), P5 (population figures), P6 (script runs in this mode),
+  // once per game minute.
   on each tick +MINUTES(1) CT_P4P5()
 END
 
