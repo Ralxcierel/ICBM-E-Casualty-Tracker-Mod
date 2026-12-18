@@ -9,12 +9,12 @@
   - Test asked for: new Conquest game; one plain nuke, save; one MIRV (3x/6x...), save; a defensive nuclear interceptor if possible, save; report the slots.
 - **P10 result (SAVE1-5, one Conquest game, 2026-12-18; read from world.txt):**
   - The trigger saved as `ON EACH LAUNCHED ANY {NUKE} -> (M) EXECUTE "CT_P10"` in all 10 factions. The popup still shows (screenshot).
-  - SAVE1, SAVE2 (player used ASATs): Launches 0 in every faction. ASATs don't match NUKE.
+  - SAVE1, SAVE2 (player used conventional ASATs, developer-confirmed): Launches 0 in every faction. Conventional ASATs don't match NUKE (expected: not nuclear).
   - SAVE3 (plain nuke): NA Launches 1, Name1 "ICBM (500kt Heavy)".
   - SAVE4 (MIRV launched): NA Launches 2, Name1 "6x1M ICBM". The carrier's name is reported.
   - SAVE5 (after the MIRV separated): unchanged, Launches 2 and Heads 0. **A6 FALSE: releasing warheads doesn't fire Launched**, so D13 holds with no filter (one MIRV = 1).
   - No AI faction launched a nuke in SAVE1-5 (all others 0).
-  - **A7 partial:** offensive ICBMs (single and MIRV) match. Open: was the ASAT the `Nuclear ASAT` (Missile_defs.txt:1087, Type "AntiSat", Class "UC_Nuke_Tac_Weapon")? If yes, NUKE goes by `Type`, not Class, and nuclear-tipped weapons of other types are not counted. Defensive nuclear interceptors, torpedoes and EMP are still untested.
+  - **A7 partial:** offensive ICBMs (single and MIRV) match. Still untested: the `Nuclear ASAT` (Missile_defs.txt:1087, Type "AntiSat", Class "UC_Nuke_Tac_Weapon"), defensive nuclear interceptors, nuclear torpedoes and EMP. Whether NUKE goes by Type or Class is unknown.
 
 Phase 2 summary. All planned steps are done and tested in Conquest and Standoff:
 - 2.1: Phase 1 probes removed.
@@ -128,4 +128,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-The developer says which ASAT was used, and whether to test a defensive nuclear interceptor with P10 still installed (A7, Q4). Then, on the go-ahead: step 3.2 (remove P10, add the total; with A6 false, no MIRV warhead filter is needed).
+The developer decides whether to test a defensive nuclear interceptor (or Nuclear ASAT) with P10 still installed (A7, Q4), or to go on. Then, on the go-ahead: step 3.2 (remove P10, add the total; with A6 false, no MIRV warhead filter is needed).
