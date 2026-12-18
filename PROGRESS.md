@@ -1,10 +1,14 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2, step 2.2 (temporary probe P8) implemented and reviewed; AWAITING the developer's in-game test (2026-12-18).** Step 2.1 passed. Plan: `PHASE2_PLAN.md`, approved as written (D8-D10 recorded in CLAUDE.md).
+**Phase 2, step 2.2 (temporary probe P8) TESTED (2026-12-18): PASS, on a sample of one.** Steps 2.1 and 2.2 done. P8 is still installed; removing it comes before step 2.3, on the developer's go-ahead. Plan: `PHASE2_PLAN.md`, approved as written (D8-D10 recorded in CLAUDE.md).
 
 - Step 2.2 added `Maps/Events/CasualtyTracker_P8.txt` plus, in all 10 faction files, the TEMPORARY globals CT_P8Seen/CT_P8Hit, a USE line and a `CT_P8Setup()` call under FOR BOTH. PASS if CT_P8Hit == CT_P8Seen > 0 in the save. 0/0 is inconclusive (no entrenched/mobile army was lost). Self-review plus 1 independent review round: no bugs; added two citation comments.
 - Saves made with P8 installed will not load once P8 is removed (throwaway games).
+- **P8 result (SAVE1 Conquest, SAVE2 = SAVE1 reloaded, both load):** `PRINCIPAL_TYPE(unit)` as a function parses (no load error). North America: CT_P8Seen = 1, CT_P8Hit = 1 (PASS). The other 9 factions: 0/0. SAVE2 holds the same values.
+  - Save format note: a zero int is written as `1 int CT_P8Seen` with no `= 0`.
+  - The developer saw plenty of army losses on all sides, "including moving and entrenched armies", yet only 1 loss was an `Army_Entrenched`/`Army_Mobile_Mode` type. Likely reason [ASSUMPTION]: an army that is simply moving is in its normal `Army_Division` state (Speed 30, Units.txt:5508); `Army_Mobile_Mode` is a separate mobilized state, and entrenching takes 60 s standing still (Units.txt:5660). The 2.3 counters group all three into Army_Division either way (D8), so this doesn't change the design.
+  - D8 stands: ship hand grouping (a). `PRINCIPAL_TYPE()` is available for a later switch (b), with only one data point behind it.
 - Step 2.1 removed `Maps/Events/CasualtyTracker_Probes.txt`, its USE line, the 6 probe globals and the `CT_ProbesAll()` call from all 10 faction files (still byte-identical). Two comments were reworded (the ~100-character save limit note; "probe P7 confirmed" PlayerID). Self-review plus 1 independent review round: no bugs.
 - **Step 2.1 test (SAVE1 new Conquest game, SAVE2 = SAVE1 reloaded):** no errors; the "running" message shows each minute. Both saves have no probe lines or CT_ globals, and the CT_Heartbeat trigger sits under FOR BOTH in all 10 factions.
 - **Saves made with the Phase 1 build will no longer load** (they USE the deleted probe file). Use new games.
@@ -81,4 +85,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-Developer tests P8 and reports save slots; Claude reads CT_P8Seen/CT_P8Hit. Then remove P8 and, on the go-ahead, step 2.3 (per-type counters).
+On the developer's go-ahead: remove P8 (its file, USE line, 2 globals, setup call), then step 2.3 (per-type counters, test display), with the review loop and the test checklist in PHASE2_PLAN.md section 5.
