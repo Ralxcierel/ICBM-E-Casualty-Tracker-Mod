@@ -39,6 +39,14 @@ Review history:
 - P3: 4 AI factions have fired their send trigger. Whether the player received the values has to be confirmed on screen.
 - P2, P4 (reload), P5: pending.
 - **Probes now store their results in globals** (2 review rounds, no blockers). Read them in the player faction's block (`Active true AI false`) of `SAVES/<slot>/world.txt`. Saves from earlier builds will probably not load; use new games.
+- **Results from SAVE1/SAVE2 (Conquest):**
+  - P1 PASS: type names.
+  - P2 PASS: missile definition name, e.g. "500kt nuke_heavy" (Units/Missile_defs.txt:1959).
+  - P3 PASS: 7 of 7 and 9 of 9 AI senders. Faction IDs follow the map's Player order, 0 = North America.
+  - P5: losing territory dropped POPULATION 110.7M to 68.3M, but ORIGINAL_POPULATION only to 106.7M. Use ORIGINAL_POPULATION for deaths (D6).
+  - P6: Conquest PASS.
+  - `Army_Entrenched` is the LowState of `Army_Division` (Units.txt:5659, 5758). Test PRINCIPAL_TYPE() for grouping in Phase 2.
+- **BUG: saves with stored text fail to load** ("unterminated string"). Leading hypothesis (independent review): saved string values longer than ~128 characters can't be read back; the failing values are 318 and 146 characters, and values up to ~101 loaded. A first guess (";"/":" separators) was probably wrong and has been reverted. **Pending test:** the developer loads SAVES/AUTO1 (strings with ";" and ":", longest 111 characters). If it loads, the cause is length. Design constraint for Phase 2+: keep saved strings short, or use ints.
 - Phase 4 note: use `STAT("INITIAL_POPULATION")` / `INITIAL_ORIGINAL_POPULATION` as the baseline (Scenario/LIB/Common.txt:2,6), not first-minute samples.
 
 ## Open items
