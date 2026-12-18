@@ -12,18 +12,14 @@
 // Globals must come before any USE or BLOCK (icbm-mod.com ch15, "Variables").
 // Saved text values longer than ~100 characters can't be read back (in-game test,
 // 2026-12-18), so counters are ints.
-def int CT_P8Seen = 0  // TEMPORARY probe P8: lost Army_Entrenched/Army_Mobile_Mode units
-def int CT_P8Hit = 0   // TEMPORARY probe P8: of those, PRINCIPAL_TYPE gave "Army_Division"
 
 USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"
-USE "Maps/Events/CasualtyTracker_P8.txt" // TEMPORARY, probe P8
 
 FOR AI
   SetCommonAIEvents()
 
 FOR BOTH
   CT_Skeleton()
-  CT_P8Setup() // TEMPORARY, probe P8
 
 END
