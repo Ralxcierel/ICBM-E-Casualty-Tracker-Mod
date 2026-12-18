@@ -7,6 +7,12 @@
   - Review: self-review + 1 independent round: no bugs. Its 4 nits were comment fixes (max name length 31, some MIRVs carry 8 or 12 heads, a looser citation, save right after each launch); applied, not re-reviewed (comments only).
   - Saves: P10 saves won't load once P10 is removed (throwaway games). Phase 2 saves loaded with this build won't count launches (trigger registered at game start only).
   - Test asked for: new Conquest game; one plain nuke, save; one MIRV (3x/6x...), save; a defensive nuclear interceptor if possible, save; report the slots.
+- **P10 test 2 (new game, 2026-12-18; saves named in version.num `NAME`, all other factions 0):**
+  - SAVE1 "N ASAT ready": Launches 0. SAVE2 "N ASAT launched": NA Launches 1, Name1 "Nuclear ASAT". SAVE3 "N ASAT hit": unchanged.
+  - SAVE4 "EMP launched", SAVE5 "3 EMP launched", SAVE6 "2 EMP hits": **unchanged (Launches 1)**. The EMP launches were not reported.
+  - So NUKE does **not** go by `Type "Nuke"`: the Nuclear ASAT is `Type "AntiSat"` (Missile_defs.txt:1087) and counted. Every counted name so far has a `Class "UC_Nuke_Weapon"` or `"UC_Nuke_Tac_Weapon"`. The EMP missiles (e.g. `500kt_SLBM_EMP`, :11532) are `Type "Nuke"` with `Class "UC_Spec_Weapon"`.
+  - **Hypothesis A10 (untested):** NUKE matches the UC_Nuke_* classes. Then UC_Spec_Weapon (20 Type "Nuke" entries: EMP, cobalt and salted) and the 14 Type "Nuke" entries with no Class (6 MIRV warheads, the HGVs) are NOT counted, while nuclear ABMs, torpedoes, depth charges and ALCM-N are (UC_Nuke_Tac_Weapon). Depends on which EMP weapon was fired (asked).
+  - Impact on step 3.2: if A10 holds, `Launched NUKE` misses special nukes; a broader trigger (a new [DECISION]) would be needed for Q5.
 - **P10 result (SAVE1-5, one Conquest game, 2026-12-18; read from world.txt):**
   - The trigger saved as `ON EACH LAUNCHED ANY {NUKE} -> (M) EXECUTE "CT_P10"` in all 10 factions. The popup still shows (screenshot).
   - SAVE1, SAVE2 (player used conventional ASATs, developer-confirmed): Launches 0 in every faction. Conventional ASATs don't match NUKE (expected: not nuclear).
@@ -128,4 +134,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-The developer decides whether to test a defensive nuclear interceptor (or Nuclear ASAT) with P10 still installed (A7, Q4), or to go on. Then, on the go-ahead: step 3.2 (remove P10, add the total; with A6 false, no MIRV warhead filter is needed).
+The developer says which EMP weapon was fired in test 2 (unit and missile name). That settles whether NUKE skips UC_Spec_Weapon (A10). Then a [DECISION] on how step 3.2 catches special nukes, if needed. Then, on the go-ahead: step 3.2 (remove P10, add the total; with A6 false, no MIRV warhead filter is needed).
