@@ -1,7 +1,9 @@
 # PROGRESS
 
 ## Current phase
-**Phase 1 signed off by the developer (2026-12-18).** Next: Phase 2 (units and buildings lost, one counter per type). **Start by writing the Phase 2 plan and presenting it for approval; no Phase 2 code yet.** The probe file and probe globals are still installed; removing them is part of Phase 2's plan. Open item for Phase 2's test: a plain skirmish run of P6, if the game has one apart from Conquest.
+**Phase 2 plan written: `PHASE2_PLAN.md`, AWAITING the developer's approval (2026-12-18).** No Phase 2 code yet. Phase 1 was signed off on 2026-12-18. The probe file and probe globals are still installed; removing them is plan step 2.1.
+
+Open items in the plan, for the developer: D8 (group state variants by hand vs PRINCIPAL_TYPE, and whether to run probe P8), D9 (building list = Ground/Naval types with no Speed line, 25 types), D10 (test display replaces the heartbeat), A1-A5, Q1 (filter captures in Phase 2 if they fire Destroyed?), Q2 (FEASIBILITY.md summary says captures count, CLAUDE.md D7 says ignored; fix the memo?), Q3 (is there a plain skirmish mode besides Blitz/Conquest/Standoff?).
 
 ## Done
 - Workspace set up: `CLAUDE.md` committed with the developer's scope answers:
@@ -74,4 +76,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-Developer runs the Phase 1 test checklist and reports P1-P6 results. Phase 2 design depends on P1 (TYPE() on a destroyed unit).
+Developer reviews `PHASE2_PLAN.md` and answers D8-D10 and Q1-Q3. After approval: step 2.1 (remove probes), then 2.2 (P8, if approved), then 2.3 (per-type counters), each with the review loop and a test checklist.
