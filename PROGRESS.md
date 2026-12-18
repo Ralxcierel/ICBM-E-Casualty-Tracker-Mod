@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2 SIGNED OFF by the developer (2026-12-18).** Phase 3 plan written: `PHASE3_PLAN.md`, AWAITING approval (2026-12-18). D13 (MIRV = one launch) answered by the developer; D14 (counter layout) left open for later, and steps 3.1-3.2 don't depend on it. Open: D15, A6-A9, Q4, Q5. All planned steps are done and tested in Conquest and Standoff:
+**Phase 2 SIGNED OFF by the developer (2026-12-18).** Phase 3 plan (`PHASE3_PLAN.md`) APPROVED as written (2026-12-18). D13: a MIRV counts as one launch. D15: same popup. Still open, none blocking 3.1-3.2: D14 (counter layout, needed for 3.3), Q4 (defensive nukes), Q5 (chem/bio/EMP), A6-A9. No Phase 3 code yet. All planned steps are done and tested in Conquest and Standoff:
 - 2.1: Phase 1 probes removed.
 - 2.2: probe P8 run and removed.
 - 2.3: per-type loss counters for units and buildings, plus the test display.
@@ -113,4 +113,4 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-Developer reviews `PHASE3_PLAN.md` (D15, Q4, Q5; D14 can wait until step 3.3). After approval: step 3.1 (probe P10: MIRV warhead releases and which names `Launched NUKE` reports).
+On the developer's go-ahead: step 3.1 (probe P10: MIRV warhead releases and which names `Launched NUKE` reports).

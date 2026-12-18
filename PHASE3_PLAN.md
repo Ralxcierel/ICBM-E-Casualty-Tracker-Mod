@@ -1,6 +1,6 @@
-# Phase 3 plan: nuclear warheads launched (AWAITING APPROVAL)
+# Phase 3 plan: nuclear warheads launched (APPROVED 2026-12-18)
 
-Date: 2026-12-18. Status: **plan only. No Phase 3 code has been written.**
+Date: 2026-12-18. Status: **approved by the developer as written (2026-12-18). D15 takes the recommended option (same popup). D14, Q4 and Q5 stay open; none of them blocks steps 3.1-3.2. No Phase 3 code has been written yet.**
 
 The source tags are the same as in `FEASIBILITY.md` and `PHASE2_PLAN.md`: [GAME], [DOCS], [TESTED], [SAVE].
 

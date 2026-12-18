@@ -106,6 +106,7 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 - **D12** (2026-12-18) Captures: run a temporary probe (P9) first to learn whether a capture fires Destroyed for the old owner; add a filter only if it does. **Result: captures don't fire Destroyed; no filter needed** (P9, developer-confirmed).
 
 - **D13** (2026-12-18) A MIRV counts as one warhead launch: one expended resource. Its separate warheads don't count.
+- **D15** (2026-12-18, Phase 3 plan approved as written) Warhead counts go in the same temporary test popup as losses.
 
 ## Commands
 
