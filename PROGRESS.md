@@ -1,7 +1,54 @@
 # PROGRESS
 
 ## Current phase
-**Phase 3, step 3.1b (EMP probe) BUILT and reviewed, NOT yet tested in-game (awaiting the developer's test). P10 is STILL INSTALLED, now with the EMP trigger.**
+**Phase 3 SIGNED OFF by the developer (2026-12-18). All steps (3.1, 3.1b, 3.2, 3.3) tested and committed. Phase 4 (population lost, plus cities lost per D11) NOT started: it needs the developer's go-ahead to begin planning, and plan approval before any code.**
+- **3.3 test (new Conquest game; player = North America):**
+  - SAVE1 "ready": player 0. Sub-Saharan Africa (AI) had already launched `6x500kt_MRBM` 2 times (total 2): AI launches count by type.
+  - SAVE2 "n asat fired": `Nuclear_ASAT` 1, total 1 (counted once, so D17 holds).
+  - SAVE3 "cobalt fired": `ICBM_10M_Cobalt` 1, total 2.
+  - SAVE4 "mirv fired": `6x1M_ICBM` 1, total 3.
+  - SAVE5 "mirv separated": unchanged (a MIRV counts once).
+  - SAVE6 "rabbit fever fired": unchanged, Other 0. A biological weapon (Rabbit Fever, Biological explosion: Damage 0.25, PollutionSize 0, explosion.txt:2009) fired neither trigger, which supports **A12**. No chemical weapon was fired; it has the same Damage > 0 / PollutionSize 0 structure.
+  - SAVE7 "save reload", then SAVE8 "mirv fired": `6x1M_ICBM` 2, total 4. **Counting continues after a reload.**
+  - Every save: per-type counters + Other = total, and `CT_W_Other` = 0 everywhere.
+  - Popup (screenshot): "...warheads launched 4, other warheads 0, Nuclear ASAT 1, ICBM (10M Cobalt) 1, 6x1M ICBM 2".
+  - Not exercised this round: a per-type EMP counter. The EMP total was confirmed in 3.2, and the type dispatch is the same code path.
+- **Step 3.3:**
+  - Each faction file declares 107 `CT_W_<name>` ints, `CT_W_Other` and the TEMPORARY `CT_LastOtherWarhead`.
+  - `CasualtyTracker.txt` adds `int CT_CountWarheadType(string M)`, a generated dispatch in the CT_CountUnit pattern. `CT_CountLaunch` adds 1 to the total, then either one type counter or Other (keeping the last Other name).
+  - The popup adds, after the losses: "; warheads launched N, other warheads N, <type> n, ...", listing only types with launches.
+  - **List:** every [MISSILE] with a Nuclear- or EMP-type explosion by the ch03 rule (top-level properties): 107 types, 100 nuclear and 7 EMP-only. Left out: definitions in `/* */` blocks (the heavy torpedoes) and the 7 MIRV warheads (any missile named after `Heads N`, including "1M warhead fusion").
+  - **[ASSUMPTION A12]:** `PollutionSize 0` counts as no pollution. Without that reading, the 30 chemical and biological weapons would count as Nuclear. The test fires one chemical weapon to check.
+  - The throwaway generator is not in the repo, the same as Phase 2's.
+  - **Review:** self-review plus 2 independent rounds.
+    - Round 1 found no functional bugs. It found that the generator kept the 2 commented-out heavy torpedoes and "1M warhead fusion" (a 7th MIRV warhead), and that A12 was unlabeled. The generator was fixed (block comments stripped, MIRV warheads taken from `Heads`) and everything regenerated.
+    - Round 2 found no bugs, re-derived the same 107 names independently and checked the sum invariant (types + Other = total). Its 3 nits were applied and not re-reviewed: the Other-name length comment, the label "other warheads", and plan wording.
+  - Test asked for: a new Conquest game; one EMP weapon, one Nuclear ASAT, one MIRV, one chemical weapon (A12), saving after each, plus one reload.
+- **3.2 test (new Conquest game; player = North America; all AI factions 0):**
+  - SAVE1 "ready": 0.
+  - SAVE2 "emp launched": **1**. A plain EMP weapon counted through `Launched EMP`; this is the first time one has been seen in-game. The total doesn't record which EMP weapon it was.
+  - SAVE3 "launched n asat": **2**. The ASAT added 1, not 2, so D17's skip works.
+  - SAVE4 "launched icbm": **3**.
+  - DATA (exit autosave): 3.
+  - The popup showed "...other 0; warheads launched 2" (screenshot, between SAVE3 and SAVE4).
+  - Every save stores both triggers in all 10 factions: `ON EACH LAUNCHED ANY {NUKE} -> (M) EXECUTE "CT_CountLaunch"` and `ANY {EMP} ... "CT_CountEmpLaunch"`. No CT_P10 leftovers.
+  - Not checked this round: reloading a save and seeing the count keep rising (P7 showed FOR BOTH triggers survive a reload). P10 is REMOVED. Decided (developer, 2026-12-18): D14 = one counter per missile type (step 3.3); D16 = two triggers, NUKE + EMP; D17 = the EMP handler skips missiles that also have a nuclear explosion (base game: Nuclear ASAT); Q4 = defensive nukes count; Q5 = EMP counts, chem/bio don't. Tests always use new games, with no save warnings. All recorded in CLAUDE.md and PHASE3_PLAN.md.
+- **Step 3.2:**
+  - P10 removed: its file is deleted and the faction files are restored to 4609dfc.
+  - Each faction file adds `def int CT_WarheadsLaunched = 0` and calls `CT_LaunchSetup()` from FOR BOTH after `CT_LossSetup()`.
+  - `Maps/Events/CasualtyTracker.txt` adds `CT_CountLaunch(string M)` (total++; M is kept for step 3.3), `CT_CountEmpLaunch(string M)` (skips "Nuclear ASAT", using string `!=` from Main-4/EVENTS/Soviet Union.txt:143) and `CT_LaunchSetup()`, which registers `on each Launched NUKE` and `on each Launched EMP`, both `->(string M)`.
+  - The popup adds "; warheads launched N" (no `|`, per the Phase 1 review).
+  - Review: self-review plus 1 independent round, with no bugs. The reviewer parsed every base missile by the ch03 rule: only Nuclear ASAT has both explosion types, and only the 7 EMP weapons are EMP-only, so there are no other double or false counts. Its 1 comment nit (other mods' missiles not covered by D17) was applied and not re-reviewed.
+  - Test asked for: a new Conquest game; one plain EMP weapon, one Nuclear ASAT and one ordinary nuke, saving after each.
+- **3.1b test (new Conquest game; saves named in version.num; player = North America = faction 0):**
+  - SAVE1 "pre": all 0.
+  - SAVE2 "launched cobalt": Launches 1, Name1 "ICBM (1M Cobalt)". This was a cobalt ICBM, not an EMP weapon.
+  - SAVE3 "launched nuclear asat": **Launches 2, Emp 1**, Name1 "EMP Nuclear ASAT", Name2 "Nuclear ASAT". **One ASAT fired BOTH triggers, as predicted, so D16 double-counts it.** This also shows `Launched EMP` parses and fires (A11/ch03 supported).
+  - AUTO2 (between): Launches 5, Emp 3. Consistent with 2 more ASATs (each +1/+1) plus 1 NUKE-only launch whose name was pushed out (inferred).
+  - SAVE4 "launched nuclear sam": Launches 6, Emp 3, Name1 "Nuclear SAM". **A nuclear SAM comes through NUKE only**, as predicted.
+  - DATA (exit autosave): Launches 7 (one more Nuclear SAM; SAM sites fire on their own, AutoEngage).
+  - AI: Europe launched "6x1M ICBM" 3 times (Launches 3, Emp 0): AI launches count, and a MIRV counts once.
+  - **Untested:** a pure EMP weapon (e.g. ICBM (1M EMP)) through `Launched EMP`. It is expected to work (same ch03 rule, and the trigger demonstrably fires), but it has not been seen.
 - **Step 3.1b:** `CT_P10Setup()` also registers `on each Launched EMP ->(string M) CT_P10E(M)`. `CT_P10E` increments the new global `CT_P10Emp` (declared in all 10 faction files) and pushes "EMP " + the name into Name1-3. The reading guide is in the P10 header.
   - Review: self-review plus 2 independent rounds. Round 1 found no code bugs, but the test plan missed the Nuclear ASAT, which carries zero-damage EMP_Blast and Nuke_ASAT_EMP explosions next to Tac_Nuke_2, so it likely fires BOTH triggers. The guide and checklist were fixed. Round 2 found no bugs. Its 3 comment nits were applied and not re-reviewed (comments only): the ch03 citation, the note on 2 name slots, and the comment moved off the trigger line.
   - ch03 rule (via review, docs): an explosion with no Type line is Nuclear if it has damage and a PollutionSize, and EMP if its Damage is 0 (no MinCasualties). Only 8 missiles have an EMP-type explosion: Nuclear ASAT, plus 7 EMP weapons.
@@ -149,5 +196,4 @@ Review history:
 
 ## Next step
 Next session: read this file first. Then
-1. Read the developer's 3.1b test saves (EMP weapon, Nuclear ASAT, nuclear SAM/ABM). If the ASAT fires both triggers, step 3.2 needs a de-duplication rule; that would be a new [DECISION].
-2. Then step 3.2 (remove P10, total + both triggers), then 3.3 (per-type counters, D14 = A).
+1. On the developer's go-ahead: write `PHASE4_PLAN.md` (population lost per faction from `ORIGINAL_POPULATION` vs `INITIAL_ORIGINAL_POPULATION`, see the P5 notes; cities lost, D11) with [DECISION]/[ASSUMPTION]/[QUESTION] items, and stop for approval. No Phase 4 code before approval.

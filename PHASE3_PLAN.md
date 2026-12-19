@@ -1,4 +1,4 @@
-# Phase 3 plan: nuclear warheads launched (APPROVED 2026-12-18)
+# Phase 3 plan: nuclear warheads launched (APPROVED 2026-12-18; Phase 3 SIGNED OFF 2026-12-18)
 
 Date: 2026-12-18. Status: **approved by the developer as written (2026-12-18). D15 takes the recommended option (same popup). Updated 2026-12-18 after P10: D14, D16, Q4 and Q5 decided (section 7); step 3.1b added (section 4).**
 
@@ -59,7 +59,7 @@ on each Launched NUKE ->(string M) CT_CountLaunch(M)
 It follows all the Phase 1 and Phase 2 rules:
 - blocks are defined above their callers
 - triggers are registered from `FOR BOTH`
-- only ints are saved, plus at most one short type name
+- only ints are saved, plus short TEMPORARY debug names (`CT_LastOther`, `CT_LastOtherWarhead`)
 - messages are gated by `SelfID==PlayerID`
 
 ### 3.2 Counters: **[DECISION D14] DECIDED 2026-12-18: option A, one per missile type**
@@ -91,9 +91,9 @@ The totals are built with the `Txt = Txt + "text" + int` form. The `def string .
 | Step | Change | Needs D14? |
 |---|---|---|
 | **3.1 Probe P10 (TEMPORARY)** | Every faction counts `Launched NUKE` events (`CT_P10Launches`) and, separately, those whose name is one of the 6 MIRV warheads (`CT_P10Heads`). It keeps the last 3 names seen, each in its own short string. Answers A6 and A7. | no |
-| **3.1b Probe P10, EMP trigger (TEMPORARY)** | Add `on each Launched EMP ->(string M)` to P10 with its own counter, so we can see whether EMP weapons fire it and whether any missile fires both NUKE and EMP (a double count under D16). Cobalt, torpedo and artillery are already confirmed (P10 test 3). Test: an EMP weapon, a Nuclear ASAT (it has both nuclear and EMP explosions, so it is the likeliest double count) and a nuclear SAM/ABM. **Built and reviewed 2026-12-18; awaiting test.** | no |
-| **3.2 Total + MIRV rule** | Remove P10. Add `CT_WarheadsLaunched` and the two launch triggers (D16). No warhead filter: P10 showed releases don't fire `Launched` (A6 false; ch16 agrees). The popup shows the total (D15). | no |
-| **3.3 Per-type counters** | Add the counters for the chosen D14 option, generated from `Missile_defs.txt`, plus Other. The popup lists them. | **yes** |
+| **3.1b Probe P10, EMP trigger (TEMPORARY)** | Add `on each Launched EMP ->(string M)` to P10 with its own counter, so we can see whether EMP weapons fire it and whether any missile fires both NUKE and EMP (a double count under D16). Cobalt, torpedo and artillery are already confirmed (P10 test 3). Test: an EMP weapon, a Nuclear ASAT (it has both nuclear and EMP explosions, so it is the likeliest double count) and a nuclear SAM/ABM. **Tested 2026-12-18: the ASAT fired both triggers (-> D17); a nuclear SAM came through NUKE only.** | no |
+| **3.2 Total + MIRV rule** | Remove P10. Add `CT_WarheadsLaunched` and the two launch triggers (D16). No warhead filter: P10 showed releases don't fire `Launched` (A6 false; ch16 agrees). The EMP handler skips `Nuclear ASAT` (D17). The test includes one plain EMP weapon (not yet seen in-game) and one ASAT (expect +1, not +2). **Tested 2026-12-18: PASS (EMP +1, ASAT +1, ICBM +1; total 3).** The popup shows the total (D15). | no |
+| **3.3 Per-type counters** | Add the counters for the chosen D14 option, generated from `Missile_defs.txt`, plus Other. The popup lists them. **Built 2026-12-18: 107 types (100 nuclear, 7 EMP-only), every missile with a Nuclear- or EMP-type explosion, minus `/* */`-commented definitions and the 7 MIRV warheads (any missile named after `Heads N`, including "1M warhead fusion"). Tested 2026-12-18: PASS (ASAT 1, cobalt ICBM 1, MIRV 1 then 2 after a reload, a bioweapon not counted, AI counted by type, Other 0).** | **yes** (A) |
 
 ## 5. Save compatibility (project rule 5)
 
@@ -125,11 +125,13 @@ I read the launch counts and names from the saves. The AI's launches are recorde
 - **[DECISION D13] ANSWERED:** a MIRV counts as one launch.
 - **[DECISION D14] DECIDED (2026-12-18):** A, one counter per missile type.
 - **[DECISION D16] DECIDED (2026-12-18):** two triggers, `Launched NUKE` and `Launched EMP`, feeding one counter block.
+- **[DECISION D17] DECIDED (2026-12-18):** the EMP handler skips missiles that also have a Nuclear-type explosion (base game: `Nuclear ASAT`), so each launch counts once. Step 3.1b showed the ASAT fires both triggers.
 - **[DECISION D15]** Put warheads in the same test popup as losses (recommended), or a separate popup?
 - **[ASSUMPTION A6] FALSE** (P10, 2026-12-18): releasing MIRV warheads doesn't fire `Launched`. Ch16 says the same.
 - **[ASSUMPTION A7] REPLACED by A11.** P10 showed `NUKE` skips the EMP ICBM.
 - **[ASSUMPTION A11]** `NUKE` = explosion of the Nuclear type, `EMP` = explosion of the EMP type (ch15). The 7 EMP weapons have `Damage 0` explosions and are EMP; cobalt, salted, HGVs and defensive nukes use ordinary nuclear explosions and match `NUKE`. Step 3.1b tests it. **P10 test 3 (2026-12-18): cobalt bomb, cobalt ICBM, Nuclear Torpedo (`Type "Torpedo"`) and Nuclear Artillery (no Class) all matched `NUKE`, so A10 (class-based) is false.** Army_Division and Army_Base fire Nuclear Artillery automatically (Units.txt:5611, 6297), so those counts will be high.
-- **[ASSUMPTION A8]** Phase 2 saves may not load with Phase 3 builds (section 5).
+- **[ASSUMPTION A8]** Phase 2 saves may not load with Phase 3 builds (section 5). Moot for testing: tests always use new games (developer, 2026-12-18).
+- **[ASSUMPTION A12]** ch03 says an explosion is Nuclear with "Damage > 0 with PollutionSize". Every chemical and biological explosion has Damage > 0 and `PollutionSize 0`. We read `PollutionSize 0` as no pollution (ch03: it defaults to 0, and CHEM/BIO are their own event types), so those weapons are not listed. If the game reads it the other way, a chemical launch shows up under Other in the popup. The 3.3 test fires one to check.
 - **[ASSUMPTION A9]** A salvo (`Launch 4` on a weapon) fires one `Launched` per missile. The 3.2 test checks it.
 - **[QUESTION Q4] ANSWERED (2026-12-18): yes, count them, per type.** Do defensive nuclear weapons count as "warheads launched"? These are nuclear-tipped interceptors (ABM and SAM), nuclear torpedoes and depth charges, and nuclear artillery. Recommendation: count everything `NUKE` matches and show it per type, so they can be told apart.
 - **[QUESTION Q5] ANSWERED (2026-12-18): EMP counts (D16); chemical and biological don't.** Should chemical, biological and EMP weapons count? CLAUDE.md scopes Phase 3 to nuclear warheads. EMP missiles are `Type "Nuke"` (e.g. `500kt_SLBM_EMP`, `Missile_defs.txt:11532`), so `NUKE` probably includes them. Recommendation: nuclear only, EMP included because it's a nuclear warhead; leave chemical and biological out.
