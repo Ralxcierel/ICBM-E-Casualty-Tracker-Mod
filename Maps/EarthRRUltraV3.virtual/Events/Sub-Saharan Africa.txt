@@ -203,40 +203,20 @@ def int CT_W_500kt_Salt_ALBM = 0
 def int CT_W_Other = 0        // any launched NUKE/EMP type not listed (e.g. another mod's)
 def string CT_LastOtherWarhead = "" // TEMPORARY debug: last launched type counted as Other
 def int CT_OrigCities = 0     // original cities at game start, set once from FOR BOTH (Phase 4, D21)
-// TEMPORARY probe P12 (PHASE5_PLAN.md step 5.1); reading guide in Maps/Events/CasualtyTracker_P12.txt.
-def int CT_P12Minutes = 0
-def int CT_P12Tick = 0
-def int CT_P12EnCount = 0
-def int CT_P12EnMask = 0
-def int CT_P12RelCount = 0
-def int CT_P12RelLo = 0
-def int CT_P12RelHi = 0
-def int CT_P12SetSize = 0
-def int CT_P12Bitscale = 0
-def int CT_P12SelfSurr = 0
-def int CT_P12SurrAll = 0
-def int CT_P12ActiveAll = 0
-def int CT_P12WarEv = 0
-def int CT_P12WarTick = 0
-def int CT_P12WarMask = 0
-def int CT_P12CeaseEv = 0
-def int CT_P12CeaseTick = 0
-def int CT_P12CeaseMask = 0
-def int CT_P12SurrEv = 0
-def int CT_P12SurrTick = 0
-def int CT_P12SurrMask = 0
-def int CT_P12GameFin = 0
+// Phase 5 conflict state (PHASE5_PLAN.md 3.1, D23 amended): set by CT_CheckWar().
+def int CT_InConflict = 0    // 1 while this faction is at war with anyone, else 0
+def int CT_ConflictNo = 0    // conflicts started so far: 1 in the first war, 2 in the next ...
+def int CT_ConflictStart = 0 // CURRENT_TICK when the current or last conflict started
+def int CT_ConflictEnd = 0   // CURRENT_TICK when the last conflict ended (0 while one runs)
 
 USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"
-USE "Maps/Events/CasualtyTracker_P12.txt"
 
 // D27: one section, one call. An inactive faction never runs it, and its save then holds
 // 'EXECUTE "..." ' followed by END, as the base game's do. A second unrun line or section after
 // it may be read back as part of it (observed: EXECUTE + FOR BOTH), so add new setups inside
-// CT_FactionStart(), never here. TEMPORARY: CT_P12Start() (P12) calls CT_FactionStart();
-// step 5.2 puts CT_FactionStart() back here.
+// CT_FactionStart(), never here.
 FOR BOTH
-  CT_P12Start()
+  CT_FactionStart()
 
 END

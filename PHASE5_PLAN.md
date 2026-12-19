@@ -2,6 +2,8 @@
 
 Date: 2026-12-18. Status: **APPROVED by the developer as written (2026-12-18): D20, D23-D26 and Q8-Q10 take the recommended options (recorded in CLAUDE.md).** It went through 3 independent review rounds, the workflow's cap. Round 3's fixes were applied and not re-reviewed (section 7).
 
+**Amended after P12 (2026-12-18, D23 amendment approved by the developer):** `on each Ceasefire FOR ME` doesn't load, so there is no Ceasefire trigger. A conflict's start is caught at once by `on each War_Started FOR ME`, and its end by the 1-minute timer, up to a minute late. P12 showed A22 is true (a ceasefire reads as "not at war"), so the ceasefire-mask fallback is dropped. Sections 2, 3.1-3.3, 4, 5 and 6 are updated to match.
+
 Source tags, as in the earlier plans: [GAME] shipped game file, [DOCS] icbm-mod.com, [TESTED] seen in-game by our probes, [SAVE] read from a save file.
 
 ## 1. Goal
@@ -21,9 +23,10 @@ Today every count covers the whole game, peacetime included. Each faction counts
 - `War_Started [(BETWEEN | FOR) race_parm [AND race_parm]]`. `FOR X` matches any war of X.
   - It also fires when a mutual-defence alliance pulls a faction into a war [DOCS ch16].
   - Shipped: `ON WAR_STARTED BETWEEN "China" AND "Russia"` (`Scenario/Main/Main-10/EVENTS/China.txt:26`) and `on WAR_STARTED BETWEEN ME AND "Suspected Havens"` (`Scenario/Main/Main-7/EVENTS/US Coalition.txt:74`, so `ME` is accepted here) [GAME].
-  - The `FOR ME` form is docs-only.
+  - The `FOR ME` form is docs-only. **P12: it loads, and fires once per war for both sides, with the relations already changed inside the handler** [TESTED].
 - `Ceasefire [(BETWEEN | FOR) race_parm [AND race_parm]]`. The docs say it is thrown when a war between two factions ends, and that a peace treaty between factions not at war doesn't throw it.
   - No shipped script uses it as an event. Docs-only.
+  - **P12: `on each Ceasefire FOR ME` does not load** ("variable Ceasefire not defined") [TESTED]. Not used.
 - `Surrendered race_parm` is "thrown when a faction surrenders". Shipped: `ON SURRENDERED ME` (`Main-10/EVENTS/Chinese Aligned Nations.txt:20`) [GAME].
 - `Game_Finished` fires on 100% pollution, when the end-game countdown runs out, when one permanent alliance is left, or (single player) when the player's faction surrenders [DOCS]. Shipped: `ON Game_Finished` (`Main-11/EVENTS/United States.txt:140`) [GAME].
 - None of these events documents a `->( )` capture, so a handler can't learn which enemy was involved. It has to check the relations itself.
@@ -76,26 +79,25 @@ Today every count covers the whole game, peacetime included. Each faction counts
 - It **ends** when it is at war with no one. The last war may have ended by a ceasefire, a surrender, or anything else.
 - Overlapping wars are one conflict. If North America fights Central America and Europe joins before that war ends, that's one conflict for North America.
 - **"At war with i"** is worked out by one block, `CT_AtWarWith(i)`, never by counting events. Then a missed or doubled event can't leave the state wrong, and an end the docs don't cover (ceasefire expiry, surrender, annexation) is still caught.
-  - Planned rule: i != SelfID, `ENEMIES(SelfID, i)==1` (shipped), i has not surrendered, and `FACTION_ACTIVE(i)==1` (docs-only; the 4.3 test had 8 inactive factions).
+  - Planned rule: i != SelfID, `ENEMIES(SelfID, i)` true (shipped form `if (ENEMIES(SelfID, i))`), i has not surrendered, and `FACTION_ACTIVE(i)==1` (docs-only; the 4.3 test had 8 inactive factions).
   - A faction that has **itself** surrendered is at war with no one for this purpose: `SURRENDERED(SelfID)==1` ends its conflict. Otherwise a surrendered AI whose relations stay "at war" would keep counting and reporting.
-  - P12 settles the two open points:
-    - **[ASSUMPTION A22]** During a ceasefire, `ENEMIES` (and `GET_RELATIONS`) report "not at war".
-      - If P12 shows they stay at war, the fallback is: `on each Ceasefire FOR ME` records the enemies at that moment in a saved "ceasefire mask" (`CT_CeaseMask`). `CT_AtWarWith(i)` treats i as not at war while its bit is set. `War_Started FOR ME` clears the bits of anyone at war again.
-      - That fallback is incomplete on its own. Ch16 says only one `War_Started` is thrown per war. If a ceasefire runs out and the war resumes with no new `War_Started`, the bit would never clear.
-      - So it would also need a way to detect the expiry. The script can't read the slider length, so P12's results must show one. The fallback becomes a new [DECISION], raised with the P12 results and tied to Q8.
-    - **[ASSUMPTION A23]** A surrendered faction no longer counts as an enemy. The plan adds `SURRENDERED(i)==0` (docs-only) to the rule, so beating your only enemy ends your conflict even if the relation stays at war. P12 shows whether it is needed. Ch17 says one-argument `FACTION_ACTIVE` is already 0 for a surrendered faction, which would make the `SURRENDERED(i)` check redundant. Step 5.2 drops it if P12 confirms that.
+  - The two open points, after P12:
+    - **[ASSUMPTION A22] TRUE (P12):** during a ceasefire, `ENEMIES`, `GET_RELATIONS` and `GET_ENEMIES` all report "not at war"; the save's `Relations` row is 1 (neutral), and the `CeaseFire` row holds the ceasefire's expiry tick. **No ceasefire mask is needed.**
+    - **[ASSUMPTION A23] still open:** a surrendered faction no longer counts as an enemy. The rule keeps `SURRENDERED(i)==0` (docs-only, loaded in P12), so beating your only enemy ends your conflict even if the relation stays at war. Ch17 says one-argument `FACTION_ACTIVE` is already 0 for a surrendered faction, which would make the check redundant, but P12 saw no surrender, so step 5.2 keeps it.
 
 **[DECISION D23] How the start and end are detected.**
 
 | Option | How | Notes |
 |---|---|---|
-| **A (recommended)** | **Hybrid.** `on each War_Started FOR ME` and `on each Ceasefire FOR ME` call `CT_CheckWar()`, and so does the existing 1-minute timer. `CT_CheckWar()` compares "at war now" with the stored state. | Starts and ends are caught at once if the relations have already changed when the event fires (P12 records this inside the handlers). The timer catches the rest, at most a minute late. Both event forms are docs-only. |
+| **A (recommended)** | **Hybrid** (superseded in part: no Ceasefire trigger, see the amendment below). `on each War_Started FOR ME` and `on each Ceasefire FOR ME` call `CT_CheckWar()`, and so does the existing 1-minute timer. `CT_CheckWar()` compares "at war now" with the stored state. | Starts and ends are caught at once if the relations have already changed when the event fires (P12 records this inside the handlers). The timer catches the rest, at most a minute late. Both event forms are docs-only. |
 | B | Timer only | Shipped forms only. A conflict starts up to a minute late, and its first minute's losses aren't counted. |
 | C | Events only | Exact timing, but anything the events miss leaves the state wrong. |
 
+**D23 amended (2026-12-18, developer-approved, after P12):** option A without the Ceasefire trigger, which doesn't load. `on each War_Started FOR ME` calls `CT_CheckWar()`, so a conflict **starts** at once (P12: the relations have already changed inside the handler). The 1-minute timer calls it too, so a conflict **ends** up to a minute after the last war ends (by ceasefire, surrender or anything else).
+
 **[QUESTION Q8] A ceasefire runs out and the same war resumes. Same conflict, or a new one?**
-- Recommendation: **a new conflict.** That matches "from a declared war to a ceasefire": the ceasefire ended the old one, and its summary was already shown.
-- P12 checks whether that happens at all, and whether `War_Started` fires again.
+- Decided: **a new conflict.** That matches "from a declared war to a ceasefire": the ceasefire ended the old one, and its summary was already shown.
+- P12: an expired ceasefire leaves the pair **neutral**, with no new `War_Started`. A war resumes only by a new declaration, which fires `War_Started` and starts a new conflict.
 
 ### 3.2 Scoping the counters
 
@@ -125,7 +127,6 @@ Today every count covers the whole game, peacetime included. Each faction counts
   - `CT_ConflictNo` (1, 2, 3 ...)
   - `CT_ConflictStart` and `CT_ConflictEnd` (ticks)
   - `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar`
-  - `CT_CeaseMask` (only if A22 fails)
   - `CT_SummaryNo` (3.4, step 5.5a)
   - Per enemy ID i = 0-9 (3.3):
     - 5 latest-report ints `CT_ER<item><i>` (items U, B, C, W, N), from step 5.4a
@@ -159,7 +160,7 @@ Today every count covers the whole game, peacetime included. Each faction counts
 - frozen and accumulated values for pair wars that have ended (5 ints)
 - That's 160 ints in all. They are declared in every faction file (the files are identical) but used only by the player's.
   - **[ASSUMPTION A27]** Faction IDs run 0-9 on this map, matching the 10-value `Relations` rows in the save.
-- **Pair flags:** 10 ints `CT_EAtWar<i>` (0/1), one per faction ID, so 170 ints in all. They are set from `CT_AtWarWith(i)` in the same loop that sets `CT_InConflict`, not from raw `ENEMIES`. Pair start and end then follow exactly the same rule as the conflict (surrender, inactive factions, the A22 mask). Flag ints avoid bit arithmetic: no `SET_BIT` use is shipped.
+- **Pair flags:** 10 ints `CT_EAtWar<i>` (0/1), one per faction ID, so 170 ints in all. They are set from `CT_AtWarWith(i)` in the same loop that sets `CT_InConflict`, not from raw `ENEMIES`. Pair start and end then follow exactly the same rule as the conflict (surrender, inactive factions). Flag ints avoid bit arithmetic: no `SET_BIT` use is shipped.
 - **What each report carries:**
   - Units, buildings and warheads: the gated counters. They are not reset at conflict end, so in peace they hold the last war's totals.
   - Cities: `CT_CitiesLost - CT_CitiesBase` in war, `CT_CitiesWar` in peace.
@@ -185,7 +186,8 @@ Today every count covers the whole game, peacetime included. Each faction counts
   - At the start, they can also be **too high**: a report up to a minute old includes the enemy's losses on other fronts just before this war began.
   - Population is read live while the other items come from reports, so the two use slightly different windows.
   - At the end: when the player freezes, the enemy's last report may predate its last minute of fighting (A26).
-  - Edge case: a ceasefire and a resumed war within the same minute, if the events don't change the relations in time, would hide the pair's end. Unlikely, because a ceasefire lasts at least 10 minutes.
+  - At the end: the pair's end is seen only by the minute timer (no Ceasefire trigger), so it can be up to a minute late.
+  - Edge case: a ceasefire and a new war with the same enemy within the same minute would hide the pair's end. Unlikely, because a ceasefire lasts at least 10 minutes.
   - Waiting one or two more reports before freezing would close that gap. It would also delay the summary and add state. Recommendation: accept the tolerance in Phase 5.
 - **Reports in peace** are still needed: they give the start values of an enemy that wasn't at war yet.
 - **[QUESTION Q10] A pair war ends and later resumes while the player's conflict goes on (other fronts).**
@@ -220,7 +222,7 @@ A20 says a surrender or annexation doesn't rewrite `REGION_ORIGINAL_OWNER`. If o
 | Step | Change | Needs |
 |---|---|---|
 | **5.1 Probe P12 (TEMPORARY)** | New file `Maps/Events/CasualtyTracker_P12.txt` with TEMPORARY `CT_P12*` int globals, a USE line and `CT_P12Setup()` in all 10 faction files. Per faction it records:<br>- **inside each handler:** counts of `War_Started FOR ME`, `Ceasefire FOR ME` and `Surrendered ME` events, the `CURRENT_TICK` of the last of each, and the enemy bitmask read at that moment (did relations already change?)<br>- a `Game_Finished` flag<br>- **every minute:** a minute counter (does a surrendered faction's script still run? Q11); the number of enemies by `ENEMIES(SelfID, i)` (shipped), by `GET_RELATIONS(SelfID, i)==0` (docs) and by `SIZE_OF(GET_ENEMIES(SelfID))` (shipped); the bitmask from `ENEMIES(SelfID)` (docs); and `SURRENDERED(SelfID)`; a mask of the factions with `SURRENDERED(i)==1` and one with `FACTION_ACTIVE(i)==1` (both docs-only; A23 depends on them)<br>- only if D25 = B or C: a count from `on each Destroyed anything OF ENEMY ->(unit L)` | — |
-| **5.2 Conflict state** | Remove P12. Add `CT_AtWarWith(i)`, `CT_CheckWar()`, the D23 triggers and the conflict globals (3.1). No reset or gate yet. The popup gains "war N, M min" or "at peace". | D23, Q8, A22, A23 |
+| **5.2 Conflict state** | Remove P12. Add `CT_AtWarWith(i)`, `CT_CheckWar()`, the conflict globals, `on each War_Started FOR ME` and the call from the 1-minute timer (3.1, D23 amended; no Ceasefire trigger). The trigger is registered inside `CT_FactionStart()` (D27). No reset or gate yet. The popup gains "war N, M min" or "at peace". | D23 amended, Q8, A22, A23 |
 | **5.3a Reset and gate** | `CT_ResetCounts()` (generated) and the gate in the loss and launch handlers (3.2). | D24 |
 | **5.3b Population and city baselines** | `CT_PopBase` / `CT_CitiesBase`, the freeze at conflict end, the timer order, and the popup switched to conflict values (3.2). | D24 |
 | **5.4a Reports** | Every faction sends the 5 reports each minute; the player's script stores the latest values. Visible in the save only. | D25 |
@@ -229,7 +231,7 @@ A20 says a surrender or annexation doesn't rewrite `REGION_ORIGINAL_OWNER`. If o
 | **5.5b Pair line** | The short line when one enemy leaves (Q9). | Q9 = yes |
 
 **What P12 answers:**
-- Whether `War_Started FOR ME` and `Ceasefire FOR ME` parse and fire. Whether the relations have already changed inside the handler (D23).
+- Whether `War_Started FOR ME` and `Ceasefire FOR ME` parse and fire. Whether the relations have already changed inside the handler (D23). Result: War_Started yes; Ceasefire doesn't load.
 - What a ceasefire does to `ENEMIES` / `GET_RELATIONS` (A22), compared with the save's `Relations` and `CeaseFire` rows.
 - Whether a surrender ends the surrendering faction's wars, whether it fires `Ceasefire`, and whether its script keeps running (A23, Q11).
 - Whether an expired ceasefire brings the war back, and whether `War_Started` fires again (Q8).
@@ -237,7 +239,7 @@ A20 says a surrender or annexation doesn't rewrite `REGION_ORIGINAL_OWNER`. If o
 - With the `OF ENEMY` trigger: whether a faction learns of its kills of enemy units (D25 B).
 
 **[ASSUMPTION A21] The docs-only forms parse:**
-- `War_Started FOR ME`, `Ceasefire FOR ME`
+- `War_Started FOR ME` (loads, P12), `Ceasefire FOR ME` (does NOT load, P12)
 - `GET_RELATIONS`, `SURRENDERED`, `FACTION_ACTIVE`
 - the one-argument `ENEMIES(SelfID)`
 - and, if used, `Destroyed ... OF ENEMY`
@@ -258,9 +260,10 @@ If one fails, the map won't load at all (ch15). P12 tests each once, and if load
 I read the values and the `Relations` / `CeaseFire` rows from the saves.
 
 **5.2:**
-1. Declare war: the popup shows "war 1", at once or within a minute.
-2. Save, reload that save, then make a ceasefire: the popup shows "at peace". This checks that the new triggers survive a reload (the P7 lesson).
-3. Declare war again: "war 2".
+0. With some factions inactive, save, then load that save: it loads with no error (D27 still holds without P12).
+1. Declare war: the next popup shows "war 1" with the minutes since the declaration. `CT_ConflictStart` in the save shows whether it started at once (War_Started) or at the next minute.
+2. Save, reload that save: the popup still shows "war 1", and its minutes keep counting from the declaration (the conflict globals survive the save). Then make a ceasefire: within a minute the popup shows "at peace". This checks that the new triggers survive a reload (the P7 lesson); the end is caught by the timer only (D23 amended).
+3. **Wait more than a minute after the popup shows "at peace"** (A30), then declare war again (on another faction, or after the ceasefire runs out): "war 2", and its minutes start again from 0.
 
 **5.3a:**
 1. Lose a few units before any war: they aren't counted.
@@ -285,27 +288,30 @@ I read the values and the `Relations` / `CeaseFire` rows from the saves.
 
 ## 6. Open items
 
-- **[DECISION D23]** How a conflict's start and end are detected. Recommendation: A, hybrid (events plus the minute check).
+- **[DECISION D23]** How a conflict's start and end are detected. Decided: A, hybrid; **amended after P12**: start by `War_Started FOR ME`, end by the minute check (no Ceasefire trigger).
 - **[DECISION D24]** How counts are scoped. Recommendation: A, reset at conflict start and count nothing in peacetime.
 - **[DECISION D25]** How enemy figures reach the player. Recommendation: A, every faction reports its totals every minute.
 - **[DECISION D26]** Enemy figures are totals only. Recommendation: yes; per-type for enemies later, as its own decision.
 - **[DECISION D20, revisited]** Split the player's own losses by enemy. Recommendation: still no.
-- **[QUESTION Q8]** A war that resumes after a ceasefire. Recommendation: a new conflict.
+- **[QUESTION Q8]** A war that resumes after a ceasefire. Decided: a new conflict. P12: an expired ceasefire stays neutral; only a new declaration resumes a war.
 - **[QUESTION Q9]** A short line when one enemy leaves a running conflict. Recommendation: yes.
 - **[QUESTION Q10]** A pair war that resumes within the player's conflict. Recommendation: add both stretches.
-- **[QUESTION Q11]** Does a surrendered faction's script still run? P12 answers it.
+- **[QUESTION Q11]** Does a surrendered faction's script still run? Still open: P12 saw no surrender.
 - **[ASSUMPTION A20]** (from Phase 4) A surrender doesn't rewrite region original owners. Checked in any test with a surrender.
-- **[ASSUMPTION A21]** The docs-only forms parse. P12 tests them.
-- **[ASSUMPTION A22]** A ceasefire reads as "not at war". If not, the fallback (a ceasefire mask) becomes a decision after P12.
-- **[ASSUMPTION A23]** A surrendered faction stops counting as an enemy (via `SURRENDERED`).
+- **[ASSUMPTION A21]** The docs-only forms parse. P12: all do except `Ceasefire FOR ME`.
+- **[ASSUMPTION A22]** A ceasefire reads as "not at war". **TRUE (P12)**; no ceasefire mask.
+- **[ASSUMPTION A23]** A surrendered faction stops counting as an enemy (via `SURRENDERED`). Still open: P12 saw no surrender; the check stays in `CT_AtWarWith`.
 - **[ASSUMPTION A24]** Losses after a conflict ends aren't counted, by design.
 - **[ASSUMPTION A25]** An enemy's figures can be off by up to a minute's losses, either way, at each end of a pair war. Recommendation: accept it in Phase 5.
 - **[ASSUMPTION A26]** All factions' minute timers fire in the same tick, in an unknown order. The design doesn't depend on that order.
 - **[ASSUMPTION A27]** Faction IDs run 0-9 on this map.
+- **[ASSUMPTION A30]** (step 5.2 review) A ceasefire and a new war within the same minute are merged into one conflict, because the end is seen only by the minute timer. Fixing it needs saved per-enemy state (a new [DECISION]); raised with the 5.2 results.
 - **[ASSUMPTION A28]** A faction's 5 reports in a tick arrive in order. `CT_RN` is sent last, so a mixed batch stays safe.
 - **Carried to Phase 6:** live display vs. end-of-war summary only, or both. Phase 5 builds both in temporary form, so either choice works.
 
 ## 7. Review history
+
+**After P12 (2026-12-18):** D23 amended (developer-approved): no Ceasefire trigger; start by `War_Started FOR ME`, end by the minute timer. A22 is true, so the ceasefire-mask fallback and `CT_CeaseMask` are dropped. Q8: an expired ceasefire stays neutral. A23 and Q11 stay open (no surrender in P12). Sections 2-6 updated to match.
 
 **In-game finding (2026-12-18, P12 load):** `on each Ceasefire FOR ME` does **not** load: "(Maps/Events/CasualtyTracker_P12.txt, 193) variable Ceasefire not defined", in a 3-faction and a 10-faction game.
 - `CEASEFIRE` is in ICBM.exe's event keyword table, next to `WAR_STARTED`, but the trigger parser doesn't accept it in this form. No shipped or Workshop script uses it.
