@@ -133,7 +133,7 @@ Today every count covers the whole game, peacetime included. Each faction counts
     - 5 frozen ints `CT_EF<item><i>` (U, B, C, W, P), from step 5.4b
     - the pair flag `CT_EAtWar<i>`, from step 5.4b
     - 170 ints in all
-- **Game start:** a new `CT_WarSetup()` is called in FOR BOTH **after** `CT_CitySetup()`, so `CT_OrigCities` is already set. It registers the triggers and runs `CT_CheckWar()` once, so a map that starts at war starts its conflict at once.
+- **Game start:** a new `CT_WarSetup()` is called last inside `CT_FactionStart()`, **after** `CT_CitySetup()` (D27: FOR BOTH holds exactly one call), so `CT_OrigCities` is already set. It registers the triggers and runs `CT_CheckWar()` once, so a map that starts at war starts its conflict at once.
 - **Order inside the 1-minute timer** (`CT_Heartbeat`): `CT_CheckWar()`, then `CT_RecountCities()`, then the reports (5.4a), then the popup. That way a report never sends values from before a freeze, and the popup is current.
 - **[ASSUMPTION A26] Every faction's minute timer fires in the same tick, in an unknown faction order.** The player may handle its timer before or after an enemy's report in that tick. The per-enemy rules in 3.3 must work either way.
 - **[ASSUMPTION A24] Losses after a conflict ends aren't counted.** This includes damage from a missile launched in the war that lands after the ceasefire, even though the launch itself counted (D5). That's by design under option A, not a bug.
@@ -247,6 +247,7 @@ If one fails, the map won't load at all (ch15). P12 tests each once, and if load
 ## 5. Test checklists (details come with each step)
 
 **5.1 P12** (new Conquest game as North America; a 2-3 faction setup like the 4.3 test is fine):
+0. **D27 check first:** with some factions set inactive, save, then load that save. It must load with no error, and the popup must keep appearing after the load.
 1. Save before the peace timer runs out (10 minutes).
 2. Declare war on a neighbour, then save.
 3. If possible, get a second faction at war with you (or declare it yourself), then save.
