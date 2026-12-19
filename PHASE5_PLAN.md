@@ -317,7 +317,7 @@ I check that the player's `CT_ER<item><ID>` values match each faction's own `CT_
 - **[ASSUMPTION A26]** All factions' minute timers fire in the same tick, in an unknown order. The design doesn't depend on that order.
 - **[ASSUMPTION A27]** Faction IDs run 0-9 on this map.
 - **[ASSUMPTION A30]** (step 5.2 review) A ceasefire and a new war within the same minute are merged into one conflict, because the end is seen only by the minute timer. Fixing it needs saved per-enemy state. **Accepted as a known limit by the developer (2026-12-19).**
-- **[ASSUMPTION A31]** (step 5.4a review) A throw's two PARMs reach the `->( )` captures by position. P3 sent a string and an int, so it couldn't tell position from type. The 5.4a test checks it.
+- **[ASSUMPTION A31]** (step 5.4a review) A throw's two PARMs reach the `->( )` captures by position. P3 sent a string and an int, so it couldn't tell position from type. The 5.4a test checks it. **HOLDS (5.4a test, 2026-12-19).**
 - **[ASSUMPTION A28]** A faction's 5 reports in a tick arrive in order. `CT_RN` is sent last, so a mixed batch stays safe.
 - **Carried to Phase 6:** live display vs. end-of-war summary only, or both. Phase 5 builds both in temporary form, so either choice works.
 

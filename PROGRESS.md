@@ -1,8 +1,15 @@
 # PROGRESS
 
 ## Current phase
-**Phase 5: step 5.4a (reports) BUILT, REVIEWED and COMMITTED (56ab398, 2026-12-19), AWAITING the developer's in-game test (PHASE5_PLAN.md section 5, 5.4a). Do not start 5.4b until the developer reports the results and gives the go-ahead (given for 5.4a on 2026-12-19).**
-- **Step 5.4a (D25 A):**
+**Phase 5: step 5.4a (reports) TESTED and PASSED (2026-12-19). Awaiting the go-ahead for step 5.4b.**
+- **5.4a test (new Conquest game as North America, all 10 factions active). Saves: SAVE1 (0), SAVE2 (36004), SAVE3 (38199), SAVE4 (66049), SAVE5 = DATA (75771). Each faction's own values were compared with the player's `CT_ER<item><ID>` slots by a throwaway script.**
+  - **Wars seen:** NA vs Central America (36005, War_Started; ended 75601, so the popup shows "at peace" with the war's 6 buildings frozen). AI wars: Middle East-North Africa vs Sub-Saharan Africa (36700), Russia vs East Asia (49904), Central America vs South America (72124).
+  - **Reports stored and correct: PASS.** At SAVE4 and SAVE5 every faction's slot equals its own units, buildings, cities, warheads and conflict number. The exceptions are a few off by one (East Asia buildings 4 vs 3 at SAVE4; Sub-Saharan Africa units 16 vs 15, 19 vs 18), which is the allowed minute of lag. AI-vs-AI wars are reported too.
+  - **A31 HOLDS:** the two int PARMs arrive by position. Russia's 24/8 sit in slot 4 and East Asia's in slot 5, and conflict numbers sit in the N slots. Nothing is swapped.
+  - **Only the player stores:** the AI blocks hold no `CT_ER` values. The player's own slot (0) stays 0, so its own reports are ignored.
+  - **Lag as expected:** SAVE3 (38199), 2,194 ticks after the war started, still had all slots 0, because the next minute tick (39601) hadn't come yet.
+  - **Reload:** not visible in the saves. The developer reported no load errors, and the slots kept updating to SAVE5.
+- **Step 5.4a (BUILT and COMMITTED in 56ab398, 2026-12-19):**
   - Faction files (all 10 identical, CRLF) gain 50 saved ints `CT_ER<item><ID>`: items U, B, C, W, N; IDs 0-9.
   - `CT_SendReports()`: every faction, from `CT_Heartbeat` after `CT_CheckWar` and `CT_RecountCities`, throws "CT_RU" (units), "CT_RB" (buildings), "CT_RC" (`CT_WarCities()`), "CT_RW" (warheads) and, last, "CT_RN" (`CT_ConflictNo`). Each is `PARM SelfID PARM value globally`, the P3 form (906b150:32).
   - `CT_ReportSetup()` registers `on each "CT_R*" ->(int ID) ->(int V)` in every faction, inside `CT_FactionStart()` after `CT_WarSetup()` (D27). `CT_KeepReport()` lets only the player's script store, and never its own report. Generated `CT_GotR*` blocks store by ID.
@@ -461,7 +468,6 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-1. **Wait for the developer's 5.4a test results** (PHASE5_PLAN.md section 5, 5.4a). In the player's block, check `CT_ER<item><ID>` against each faction's own `CT_UnitsLost`, `CT_BuildingsLost`, cities (`CT_CitiesLost - CT_CitiesBase` in war, `CT_CitiesWar` in peace), `CT_WarheadsLaunched` and `CT_ConflictNo`, allowing a minute of lag. Check A31 (the slots aren't swapped) and that no AI block holds any `CT_ER`.
-2. After the go-ahead: **step 5.4b** (per-pair figures: start values, the display rule, freezing, Q10, the clear at a new conflict, and enemy figures in the popup; PHASE5_PLAN.md 3.3).
-3. Possible later [QUESTION]: shrink the end-of-war window with a faster CT_CheckWar timer. Later cleanup: remove the dead CT_CitiesLost++ branch in CT_CountLoss.
-4. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
+1. **After the developer's go-ahead: step 5.4b** (per-pair figures: start values, the display rule, freezing, Q10, the clear at a new conflict, and enemy figures in the popup; D26, Q10, A25; PHASE5_PLAN.md 3.3). It adds the planned per-enemy ints: start values, frozen values and pair flags (plan 3.2).
+2. Possible later [QUESTION]: shrink the end-of-war window with a faster CT_CheckWar timer. Later cleanup: remove the dead CT_CitiesLost++ branch in CT_CountLoss.
+3. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
