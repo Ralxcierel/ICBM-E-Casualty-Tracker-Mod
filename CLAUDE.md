@@ -123,6 +123,17 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 - **D22** The city recount runs on the existing 1-minute timer.
 - **Q7** A captured-then-destroyed city is a loss for its original owner.
 
+## Decisions made (2026-12-18, Phase 5 plan approved as written)
+
+- **D23** Conflict start/end: hybrid. `War_Started FOR ME` and `Ceasefire FOR ME` plus the 1-minute timer call `CT_CheckWar()`, which reads "at war" from the relations (`CT_AtWarWith(i)`), never from counting events.
+- **D24** Scoping: reset every counter at conflict start and count nothing in peacetime. Population and cities use a start baseline and are frozen at conflict end. Whole-game totals are dropped.
+- **D25** Enemy figures: every active faction reports its own conflict totals every minute (`CT_RU/RB/RC/RW/RN`, each `PARM SelfID PARM value`, globally). Only the player's script stores them. Population is read directly with `CT_PopulationLost(ID)`.
+- **D26** Enemy figures are totals only (units, buildings, cities, warheads, population), not per type.
+- **D20 (revisited)** The player's own losses are not split by enemy.
+- **Q8** A war that resumes after a ceasefire is a new conflict.
+- **Q9** When one enemy leaves a still-running conflict, show a short line for that pair.
+- **Q10** A pair war that ends and resumes within the player's conflict: both stretches are added.
+
 ## Commands
 
 There's no build step. Edit text files, then load the game with the mod enabled.
