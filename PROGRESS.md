@@ -11,7 +11,17 @@
 # PROGRESS
 
 ## Current phase
-**Phase 5: step 5.3a (reset and gate) TESTED and PASSED (2026-12-19). A30 accepted by the developer (CLAUDE.md). Awaiting the go-ahead for step 5.3b.**
+**Phase 5: step 5.3b (population and city baselines) BUILT, REVIEWED and COMMITTED (96aaac9, 2026-12-19), AWAITING the developer's in-game test (PHASE5_PLAN.md section 5, 5.3b). Do not start 5.4a until the developer reports the results and gives the go-ahead (given for 5.3b on 2026-12-19).**
+- **Step 5.3b (D24 A):**
+  - Faction files (all 10 identical, CRLF) gain saved ints `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar`.
+  - `CT_WarPop()` / `CT_WarCities()`: now minus the base while a conflict runs, the frozen value in peace (0 before any war), clamped at 0.
+  - `CT_CheckWar`: at the start it recounts cities, then stores the bases and zeroes the frozen values. At the end it recounts, then freezes both values (while `CT_InConflict` is still 1), then ends the conflict.
+  - The popup's "cities" and "population lost" are now conflict values. Timer order unchanged: CheckWar, recount, popup.
+  - **Known limit:** the city figure is net, so a city that recovers above 10% during a war hides one lost in it (rare).
+  - **Review:** self-review plus 1 independent round, with no bugs. Its 3 nits (the comment above, 2 plan-text fixes including a reload check in the 5.3b test) were applied and not re-reviewed. Left for a later cleanup step: the dead `CT_CitiesLost++` branch in `CT_CountLoss` (D11; harmless, because CheckWar recounts before it reads).
+  - **Test asked for:** PHASE5_PLAN.md section 5, 5.3b.
+
+**Step 5.3a (reset and gate) TESTED and PASSED (2026-12-19). A30 accepted by the developer (CLAUDE.md).**
 - **5.3a test (new Conquest game as North America). Saves: SAVE1 (Time 0), SAVE2 (26052), AUTO1, SAVE3 (58014), SAVE4 (68967), AUTO2, SAVE5 (87804), SAVE6 (105684), SAVE7 (123167), SAVE8 (138065) = DATA. Read with a throwaway script.**
   - **Developer's report:** loading works and keeps the values; the second war resets them; nuking your own land raises population lost outside a war (expected until 5.3b).
   - **Step 1, gate in peace: PASS.** NA has units, buildings and warheads 0 at SAVE3 (58014), after its self-nuke in peace, so the peacetime launch wasn't counted. Every faction that is not in a conflict has all counters at 0 in every save. In the 5.2 test, peaceful Russia and East Asia had losses.
@@ -446,6 +456,7 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-1. **After the developer's go-ahead: step 5.3b** (population and city baselines: `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar`, the freeze at conflict end, the timer order, and the popup switched to conflict values; PHASE5_PLAN.md 3.2 and section 4). It also fixes "population lost goes up outside a war", which the developer saw in 5.3a.
-2. Possible later [QUESTION]: shrink the end-of-war window (about 24 losses in about 51 s in the 5.3a test) with a faster CT_CheckWar timer.
-3. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
+1. **Wait for the developer's 5.3b test results** (PHASE5_PLAN.md section 5, 5.3b). Check `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar` in the saves against `CT_CitiesLost` and the city populations, as in the 4.2 check.
+2. After the go-ahead: **step 5.4a** (every faction sends its 5 reports each minute; the player's script stores the latest values; D25; PHASE5_PLAN.md 3.3).
+3. Possible later [QUESTION]: shrink the end-of-war window (about 24 losses in about 51 s in the 5.3a test) with a faster CT_CheckWar timer. Later cleanup: remove the dead CT_CitiesLost++ branch in CT_CountLoss.
+4. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
