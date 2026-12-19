@@ -1,6 +1,22 @@
 # PROGRESS
 
 ## Current phase
+**Session wrap-up (2026-12-19). Stopped at a clean gate: step 5.4b is built, reviewed and committed, and waits for the developer's in-game test. Nothing is half-done.**
+- **Done this session (2026-12-18/19):** steps 5.2 (conflict state), 5.3a (reset and gate), 5.3b (population and city baselines) and 5.4a (reports) were built, reviewed, tested in-game by the developer and PASSED. Step 5.4b (per-enemy figures) is built and reviewed, not yet tested. A30 was accepted by the developer (CLAUDE.md).
+- **Open items, verbatim:**
+  - [ASSUMPTION A32] `FACTION_NAME(id)` (docs only, ch17) loads and returns the faction's name. Untested; the 5.4b test is the first load.
+  - [ASSUMPTION A23] A surrendered faction stops counting as an enemy (via `SURRENDERED`). Untested: no surrender seen yet.
+  - [QUESTION Q11] Does a surrendered faction's script still run? Untested.
+  - [ASSUMPTION A20] A surrender doesn't rewrite region original owners. Untested.
+  - [ASSUMPTION A25] An enemy's figures can be off by up to a minute's losses at each end of a pair war (accepted in the plan).
+  - [DECISION] Live display vs end-of-war summary: open, needed by Phase 6.
+  - Possible later [QUESTION]: shrink the end-of-war window with a faster CT_CheckWar timer (about 24 losses in about 51 s in the 5.3a test).
+- **Known rough edges:**
+  - an enemy with all-zero frozen figures drops off the popup in peace
+  - a very long popup with many enemies may be cut off on screen (Phase 6)
+  - the city figure is net (a recovering city hides a lost one)
+  - the dead `CT_CitiesLost++` branch in `CT_CountLoss` (cleanup later)
+
 **Phase 5: step 5.4b (per-enemy figures) BUILT, REVIEWED and COMMITTED (74ce6f0, 2026-12-19), AWAITING the developer's in-game test (PHASE5_PLAN.md section 5, 5.4b). Do not start 5.5a until the developer reports the results and gives the go-ahead (given for 5.4b on 2026-12-19).**
 - **Step 5.4b (D26, Q10, A25):**
   - Faction files (all 10 identical, CRLF): 120 new saved ints, used by the player only. `CT_ES<U,B,C,W,N,P><i>` (start values), `CT_EF<U,B,C,W,P><i>` (frozen values), `CT_EAtWar<i>` (pair flags).
@@ -473,10 +489,7 @@ Review history:
 - Phase 4 note: use `STAT("INITIAL_POPULATION")` / `INITIAL_ORIGINAL_POPULATION` as the baseline (Scenario/LIB/Common.txt:2,6), not first-minute samples.
 
 ## Open items
-- **Project goal (developer, 2026-12-18):** the mod is meant to show **both your own and your opponents' losses in a war**, so the player can judge the relative effectiveness of their fighting. Today each faction counts only its own losses, and the popup shows only the player's. Implications for Phase 5/6, to be raised as [DECISION]s there:
-  - Population lost of any faction can be read directly with `STAT(..., <faction id>)`.
-  - Unit, building, warhead and city counts live in each faction's own script, so the player's display needs them passed across. Probe P3 showed custom events with values work.
-  - D20: the ATTACKER filter works (P11), so per-enemy attribution of casualties is possible. The open caveat is the current-owner issue.
+- **Project goal (developer, 2026-12-18):** the mod is meant to show **both your own and your opponents' losses in a war**, so the player can judge the relative effectiveness of their fighting. Built in Phase 5: every faction reports its conflict totals each minute (5.4a, tested), and the popup shows each enemy's figures since its war with the player began (5.4b, awaiting its test). Population is read directly. D20: the player's own losses are not split by enemy.
 - [DECISION] Live display vs end-of-war summary: still open, needed by Phase 6.
 - Save risk: a save made with the probes may keep triggers that call CT_ probe blocks. Removing the probes file could break such saves. Use throwaway games.
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
