@@ -1,12 +1,13 @@
 // CasualtyTracker: TEMPORARY Phase 5 probe P12 (PHASE5_PLAN.md step 5.1, 2026-12-18).
 // Docs: icbm-mod.com ch15 (language), ch16 (events), ch17 (functions). [GAME] = shipped file.
 // Questions (PHASE5_PLAN.md section 4, "What P12 answers"):
-//   - A21: do War_Started FOR ME, Ceasefire FOR ME, GET_RELATIONS, SURRENDERED, FACTION_ACTIVE
-//     and one-argument ENEMIES(SelfID) parse? Do the two events fire, and for whom?
-//   - D23: inside the War_Started / Ceasefire handler, have the relations ALREADY changed?
+//   - A21: do War_Started FOR ME, GET_RELATIONS, SURRENDERED, FACTION_ACTIVE
+//     and one-argument ENEMIES(SelfID) parse? Does War_Started fire, and for whom?
+//   - D23: inside the War_Started handler, have the relations ALREADY changed? (Ceasefire FOR ME
+//     failed to parse: see CT_P12Setup.)
 //   - A22: during a ceasefire, do ENEMIES / GET_RELATIONS still say "at war"? Compare with the
 //     save's Relations and CeaseFire rows.
-//   - A23 / Q11: does a surrender end the surrendered faction's wars, fire Ceasefire, and does
+//   - A23 / Q11: does a surrender end the surrendered faction's wars, and does
 //     its script keep running (its Minutes counter keeps rising)?
 //   - Q8: does an expired ceasefire bring the war back, and does War_Started fire again?
 //   - Do the three ways of reading "at war" agree?
@@ -23,7 +24,8 @@
 // Counted by events, as they happen (the mask is the ENEMIES digit mask read INSIDE the handler):
 //   CT_P12WarEv / WarTick / WarMask         War_Started FOR ME: count, CURRENT_TICK of the last,
 //                                           enemies at that moment
-//   CT_P12CeaseEv / CeaseTick / CeaseMask   Ceasefire FOR ME: the same
+//   CT_P12CeaseEv / CeaseTick / CeaseMask   UNUSED, always 0 (the Ceasefire trigger didn't parse;
+//                                           see CT_P12Setup). Declared still in the faction files.
 //   CT_P12SurrEv / SurrTick / SurrMask      Surrendered ME: the same (one-shot, the shipped form:
 //                                           a faction surrenders once)
 //   CT_P12GameFin                           1 once Game_Finished has fired
@@ -56,7 +58,7 @@
 // Shipped forms used below:
 //   if (ENEMIES(SelfID, i)): Scenario/LIB/Invasion_ext.txt:247
 //   def set X = GET_ENEMIES(id): Scenario/LIB/Invasion.txt:347; SIZE_OF(set): Invasion.txt:119
-//   ON SURRENDERED ME: Scenario/Main/Main-10/EVENTS/Chinese Aligned Nations.txt:20
+//   on Surrendered ME <block>(): Scenario/Main/Main-7/EVENTS/Hostile Territories.txt:291
 //   ON Game_Finished: Scenario/Main/Main-11/EVENTS/United States.txt:140
 //   CURRENT_TICK: Main-11/EVENTS/United States.txt:104
 //   while (...): Scenario/LIB/Invasion.txt:125; ++ on a local int: Invasion.txt:127
@@ -65,7 +67,8 @@
 //   else: Scenario/LIB/Common.txt:11-13
 //   on each tick +MINUTES(1): CT_Skeleton (Maps/Events/CasualtyTracker.txt), in-game since Phase 1
 //   one-argument ALLIES(SelfID) (the pattern ENEMIES(SelfID) follows): Invasion.txt:383
-// Docs only (ASSUMPTION A21): War_Started FOR ME and Ceasefire FOR ME (ch16; War_Started with ME
+// Ceasefire FOR ME failed to load (see CT_P12Setup) and was removed.
+// Docs only (ASSUMPTION A21): War_Started FOR ME (ch16; War_Started with ME
 //   is shipped only as BETWEEN ME AND "x", Main-7/EVENTS/US Coalition.txt:74), GET_RELATIONS,
 //   SURRENDERED, FACTION_ACTIVE and one-argument ENEMIES (ch17).
 // A docs-only form that doesn't parse stops the map loading: report the error text if so.
@@ -167,12 +170,6 @@ BLOCK CT_P12War()
   CT_P12WarMask = CT_P12EnemyDigits()
 END
 
-BLOCK CT_P12Cease()
-  CT_P12CeaseEv++
-  CT_P12CeaseTick = CURRENT_TICK
-  CT_P12CeaseMask = CT_P12EnemyDigits()
-END
-
 BLOCK CT_P12Surr()
   CT_P12SurrEv++
   CT_P12SurrTick = CURRENT_TICK
@@ -185,12 +182,16 @@ END
 
 // Called from CT_P12Start(), after CT_FactionStart() (probe P7: triggers live in FOR BOTH).
 // Takes one sample at
-// game start, then registers the timer and the four event triggers.
+// game start, then registers the timer and the three event triggers.
+// The Ceasefire trigger was REMOVED (2026-12-18): 'on each Ceasefire FOR ME' stopped the map
+// loading with "(Maps/Events/CasualtyTracker_P12.txt, 193) variable Ceasefire not defined", in a
+// 3-faction and a 10-faction game. CEASEFIRE is in ICBM.exe's event keyword table, next to
+// WAR_STARTED, but the trigger parser doesn't take it in this form. The War_Started line just
+// above it apparently parsed (the error named the next line). A ceasefire is seen only by the minute sample.
 BLOCK CT_P12Setup()
   CT_P12Sample()
   on each tick +MINUTES(1) CT_P12Sample()
   on each War_Started FOR ME CT_P12War()
-  on each Ceasefire FOR ME CT_P12Cease()
   on Surrendered ME CT_P12Surr()
   on Game_Finished CT_P12Fin()
 END

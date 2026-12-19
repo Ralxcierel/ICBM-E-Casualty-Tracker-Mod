@@ -12,6 +12,12 @@
     - Round 1: no load-stoppers. The power-of-ten multiplier no longer overflows on the last loop pass, and the expected Minutes and ActiveAll values were corrected.
     - Round 2: nothing material. Applied, not re-reviewed: `on Surrendered ME` without `each` (now the exact shipped form), 2 citations, notes on inactive factions' digits, and FACTION_ACTIVE clearing on surrender. The plan's 5.1 checklist also got a ceasefire-length note.
   - **Test asked for:** PHASE5_PLAN.md section 5, 5.1.
+- **P12 load failure (2026-12-18), fixed:** "(Maps/Events/CasualtyTracker_P12.txt, 193) variable Ceasefire not defined", in a 3-faction and a 10-faction game.
+  - `on each Ceasefire FOR ME` doesn't load, although CEASEFIRE is in ICBM.exe's event keyword table. The War_Started line above it apparently parsed.
+  - The trigger and its handler were removed. Its 3 `CT_P12Cease*` globals stay declared, unused (always 0).
+  - A ceasefire is now seen only by the minute sample.
+  - Review: 1 independent round. No load issues. Its 3 comment nits were applied, not re-reviewed.
+  - **To raise after the P12 results:** a D23 amendment (no Ceasefire trigger: a war's end is detected by the timer only, up to a minute late), and the A22 fallback can't use that trigger. See PHASE5_PLAN.md section 7.
 - **BUG FOUND (2026-12-18, while starting the P12 test): saves with inactive factions don't load.**
   - The game showed "Map loading error: (SAVES/DATA/world.txt, 2294) variable BOTH not defined". DATA is the 4.3 test's exit autosave (20:20): the Phase 4 build, no P12, 8 inactive factions.
   - **Cause:**

@@ -307,6 +307,11 @@ I read the values and the `Relations` / `CeaseFire` rows from the saves.
 
 ## 7. Review history
 
+**In-game finding (2026-12-18, P12 load):** `on each Ceasefire FOR ME` does **not** load: "(Maps/Events/CasualtyTracker_P12.txt, 193) variable Ceasefire not defined", in a 3-faction and a 10-faction game.
+- `CEASEFIRE` is in ICBM.exe's event keyword table, next to `WAR_STARTED`, but the trigger parser doesn't accept it in this form. No shipped or Workshop script uses it.
+- The trigger was removed from P12. A ceasefire is now seen only by P12's minute sample.
+- **Affected here:** D23 option A (the hybrid uses this trigger), the A22 fallback (its ceasefire mask is set by it), and the 5.1 row ("Ceasefire FOR ME" counts). They stand as written until the P12 results; the change is raised as a decision (D23 amendment) then.
+
 **Independent round 3 (2026-12-18, the last under the workflow's cap; these fixes were applied and not re-reviewed).** 12 citations and the counter counts were confirmed. Its findings, now worked in:
 - **Bug:** clearing the latest reports at a new conflict would make an enemy already at war elsewhere show its whole conflict total. Only the start values, the frozen values and the pair flags are cleared now, in a fixed order.
 - Pair flags follow `CT_AtWarWith(i)`, not raw `ENEMIES`. They are 10 flag ints, because no `SET_BIT` use is shipped.
