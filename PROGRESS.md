@@ -1,7 +1,42 @@
 # PROGRESS
 
 ## Current phase
-**Phase 4, step 4.2 (population lost) BUILT, reviewed and TESTED: PASS (results below), uncommitted. Step 4.1 (probe P11) was tested and committed in a1e60ca.** Phase 3 was signed off on 2026-12-18. The Phase 4 plan (`PHASE4_PLAN.md`) was approved as written, with D18-D22 and Q7 (CLAUDE.md).
+**Phase 4 SIGNED OFF by the developer (2026-12-18). Steps 4.1 (probe P11), 4.2 (population lost) and 4.3 (cities lost) are built, reviewed, tested and committed; 4.4 is skipped (D20 = A). No Phase 5 work has started. Step 4.2 (population lost) PASSED and was committed in c446555. Step 4.1 (probe P11) was tested and committed in a1e60ca.** Phase 3 was signed off on 2026-12-18. The Phase 4 plan (`PHASE4_PLAN.md`) was approved as written, with D18-D22 and Q7 (CLAUDE.md).
+- **4.3 test (new Conquest game, NA vs Central America only: the other 8 factions were inactive, `Active false`):**
+  - **Saves:** SAVE1 "start", AUTO1 (10:00), SAVE2 "whitehorse destroyed", SAVE3 "yellowknife destroyed", AUTO2 (20:00), SAVE4 "ciudad captured", DATA.
+  - **Inactive factions run no script at all.** In their blocks the whole FOR BOTH (and SetCommonAIEvents) stays unexecuted all game, so their `CT_` values stay 0. That is expected game behaviour, not a bug: they have no units and fight no war.
+  - **Start count:** NA and CA have `CT_OrigCities` 52 from SAVE1 on, and `CT_CitiesLost` 0.
+  - **Two cities lost:**
+    - Whitehorse (28,201) and Yellowknife (20,344), both in the Canadian Arctic, went to 0.
+    - NA's `CT_CitiesLost` stayed 0 at SAVE2 and SAVE3, saved within the same minute; the recount runs once a minute (D22). It was **2** at AUTO2 and after.
+    - The popup (screenshot, about 21:01) shows "cities 2", and "population lost 48545" = 28,201 + 20,344 exactly.
+    - 2, not 4: no double count, whether the region was removed or not. The save doesn't show which way they were counted.
+  - **Capture (D7) PASS:** NA captured Ciudad Juarez (CA, still 2,142,545 of 2,143,539). Both factions' `CT_CitiesLost` stayed the same (NA 2, CA 0).
+  - **Not exercised:**
+    - A20: a surrender or annexation (needs a war long enough for one).
+    - A city under 10% whose region is still standing. The same form counted Honolulu at 4% in P11.
+    - Captured-then-destroyed (Q7), which is hard to stage.
+- **Step 4.3:**
+  - **Faction files** (all 10 identical, CRLF):
+    - new saved int `CT_OrigCities` (D21)
+    - the `CT_CitiesLost` comment now says it is recounted
+    - `CT_CitySetup()` is called last in FOR BOTH
+  - **`Maps/Events/CasualtyTracker.txt`:**
+    - `int CT_CountOrigCities()`: the P11 forms. `Select CITIES POPULATION>=0`, then `REGION_ORIGINAL_OWNER(REGION_ID(C))==SelfID`.
+    - `CT_RecountCities()`: one pass. It sets `CT_CitiesLost` = (original cities found with `POPULATION_PERCENT<10`) + max(0, `CT_OrigCities` - found).
+    - `CT_CitySetup()`: sets `CT_OrigCities` once at game start.
+    - `CT_Heartbeat` calls `CT_RecountCities()` before the player gate, so every faction is recounted every minute (D22).
+    - The dead VirtualCity branch in `CT_CountLoss` is left as is; the recount overwrites it.
+  - **[ASSUMPTION A20]:** REGION_ORIGINAL_OWNER never changes during a game. If a surrender or annexation rewrote it, the old owner would count a capture as removed cities. The 4.3 test checks it.
+  - **Old saves:** a save from before 4.3 has `CT_OrigCities` 0, so only the under-10% part counts there. Tests use new games.
+  - **Review:** self-review plus 1 independent round, with no bugs. Its should-fix (A20) became a test step and a comment. Its 3 comment nits (the Honolulu wording and 2 citations) were applied and not re-reviewed (comments only).
+  - **Test asked for:** a new Conquest game as North America. Expect the popup's "cities N".
+    1. Save at the start: `CT_OrigCities` 52 in every faction, `CT_CitiesLost` 0.
+    2. Push one of your cities under 10%: cities goes to 1.
+    3. Destroy a whole region: its cities count, and nothing is double-counted.
+    4. Capture an enemy city: no change for either side.
+    5. If a faction surrenders or loses many cities to capture (A20): save. Its `CT_CitiesLost` must not jump without destruction.
+    6. Save after each step.
 - **4.2 test (new Conquest game as North America):**
   - **Saves:** SAVE1 "ready", AUTO2 (20:00), AUTO3 (30:00), AUTO1 (40:00), SAVE2 "texas lost", SAVE3 "texas nuked + some other nukes", DATA (exit autosave).
   - **Popup** (screenshot, game time about 47:49): "...; population lost 47768413; warheads launched 14, other warheads 0, 50M nuke_heavy 14". It loads, renders, and sits in the right place.
@@ -290,4 +325,5 @@ Review history:
 
 ## Next step
 Next session: read this file first. Then
-1. On the developer's go-ahead: step 4.3, cities lost (PHASE4_PLAN.md 3.2). P11 showed regions ARE removed, so D19 A's removed-region term (start count minus current count, one saved int `CT_OrigCities` per faction) is essential, not a corner case.
+1. On the developer's go-ahead (phase gate): write the Phase 5 plan (conflict scope: start/stop/reset per conflict, end-of-war summary; CLAUDE.md phase table). Open item to carry: A20 (surrender/annexation), to check in a long game.
+2. The Phase 5 plan It must take the goal of seeing own AND enemy losses into account (see Open items).

@@ -85,7 +85,7 @@ def int CT_L_Security_Checkpoint = 0
 def int CT_L_Naval_Monitoring_Station = 0
 def int CT_L_Space_Operations_Center = 0
 def int CT_L_Satellite_Relay_Station = 0
-def int CT_CitiesLost = 0     // VirtualCity, its own category (D4)
+def int CT_CitiesLost = 0     // cities lost, its own category (D4); recounted every minute (Phase 4, D19)
 def int CT_L_Other = 0        // any type not listed
 def string CT_LastOther = ""  // TEMPORARY debug: last type counted as Other
 def int CT_UnitsLost = 0      // total of the unit counters
@@ -200,6 +200,7 @@ def int CT_W_500kt_Cobalt_ALBM = 0
 def int CT_W_500kt_Salt_ALBM = 0
 def int CT_W_Other = 0        // any launched NUKE/EMP type not listed (e.g. another mod's)
 def string CT_LastOtherWarhead = "" // TEMPORARY debug: last launched type counted as Other
+def int CT_OrigCities = 0     // original cities at game start, set once from FOR BOTH (Phase 4, D21)
 
 USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"
@@ -211,5 +212,6 @@ FOR BOTH
   CT_Skeleton()
   CT_LossSetup()
   CT_LaunchSetup()
+  CT_CitySetup()
 
 END

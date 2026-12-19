@@ -859,6 +859,72 @@ BLOCK int CT_PopulationLost(int ID)
   return STAT("INITIAL_ORIGINAL_POPULATION", ID) - STAT("ORIGINAL_POPULATION", ID)
 END
 
+// ---------------------------------------------------------------------------------------------
+// Phase 4: cities lost (PHASE4_PLAN.md 3.2). A city is lost (D19 A) when:
+//   - its population is under 10% of its start (POPULATION_PERCENT < 10), or
+//   - its region was destroyed and removed from the game. SELECT skips cities in removed regions
+//     (ch17), so these are counted as the original cities at start minus those still found.
+// A city belongs to its region's original owner (D21 A), so a city captured and then destroyed is
+// still a loss for its original owner (Q7), and a capture alone is never a loss (D7).
+// CT_CitiesLost is RECOUNTED every minute, not incremented (D22): a city is never counted twice,
+// and a reload stays correct. The only saved state is CT_OrigCities, set once at game start.
+// Probe P11 (2026-12-18) ran exactly these forms in all 10 factions: 52 original cities each,
+// the always-true filter selected all 520, removed regions dropped out of SELECT (520 -> 516),
+// and cities fell to 0 or near 0 (Honolulu 0.9%) before their region was removed.
+// Shipped forms: def set + Select CITIES ... INTO + ForEach unit X IN set:
+// Scenario/Main/Main-2/EVENTS/Cuba.txt:196-201; REGION_ORIGINAL_OWNER(int region id):
+// Scenario/Main/Main-10/EVENTS/United States.txt:14; REGION_ID(city unit):
+// Scenario/LIB/Invasion.txt:115-116; POPULATION_PERCENT(city) < int: Cuba.txt:9.
+// Docs only, run in P11: the always-true filter POPULATION>=0 (ch17 SELECT names) and
+// POPULATION_PERCENT on a unit variable (ch17).
+// ---------------------------------------------------------------------------------------------
+
+// Returns this faction's original cities that SELECT still finds (removed regions are skipped).
+// Cheap enough once a minute per faction: ch17 warns against SELECT every tick only.
+BLOCK int CT_CountOrigCities()
+  def set AllCities
+  def int N = 0
+  Select CITIES POPULATION>=0 INTO AllCities
+  ForEach unit C IN AllCities
+    if (REGION_ORIGINAL_OWNER(REGION_ID(C))==SelfID)
+      N++
+    end
+  end
+  return N
+END
+
+// Recounts CT_CitiesLost (D19 A). Same SELECT and filter as CT_CountOrigCities, plus the
+// threshold, in one pass. ASSUMPTION A20: REGION_ORIGINAL_OWNER never changes during a game (P11
+// didn't test a surrender or annexation). If it did, the old owner would count those cities as
+// removed and the new owner could go negative; the guard below covers only the second, and the
+// 4.3 test checks the first. ++ on a local int: Scenario/LIB/Invasion.txt:127; = on a global int
+// inside a block: CT_P11OrigPop = STAT(...) in probe P11 (in-game, commit a1e60ca).
+BLOCK CT_RecountCities()
+  def set AllCities
+  def int Found = 0
+  def int Low = 0
+  Select CITIES POPULATION>=0 INTO AllCities
+  ForEach unit C IN AllCities
+    if (REGION_ORIGINAL_OWNER(REGION_ID(C))==SelfID)
+      Found++
+      if (POPULATION_PERCENT(C)<10)
+        Low++
+      end
+    end
+  end
+  def int Removed = CT_OrigCities - Found
+  if (Removed<0)
+    Removed = 0
+  end
+  CT_CitiesLost = Low + Removed
+END
+
+// Called from FOR BOTH, which runs once at game start (not on a reload: probe P7), so
+// CT_OrigCities is the start count and the save keeps it.
+BLOCK CT_CitySetup()
+  CT_OrigCities = CT_CountOrigCities()
+END
+
 // TEMPORARY Phase 2 test display (D10), hardcoded English; the real display is Phase 6.
 // Phase 4 adds population lost, in raw people (D18), between the losses and the launches.
 // Local def int from a block call with SelfID: Scenario/Main/Main-10/EVENTS/United States.txt:70
@@ -1428,7 +1494,10 @@ END
 
 // Runs once per game minute for every faction; only the human player's faction shows anything.
 // Name kept from Phase 1 so the saved timer trigger stays valid; it now shows the test display (D10).
+// Phase 4: the city recount runs first, for EVERY faction (AI factions count too), so the popup
+// shows the fresh value (D22).
 BLOCK CT_Heartbeat()
+  CT_RecountCities()
   if (SelfID==PlayerID)
     CT_ShowLosses()
   end
