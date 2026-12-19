@@ -266,10 +266,12 @@ I read the values and the `Relations` / `CeaseFire` rows from the saves.
 3. **Wait more than a minute after the popup shows "at peace"** (A30), then declare war again (on another faction, or after the ceasefire runs out): "war 2", and its minutes start again from 0.
 
 **5.3a:**
-1. Lose a few units before any war: they aren't counted.
-2. In the war, units, buildings and warheads start from 0.
-3. After the ceasefire they stop moving. A late hit after the ceasefire isn't counted (A24).
-4. A second war starts again from 0.
+1. Lose a few units (or launch a nuke) before any war: they aren't counted; the popup shows "at peace; units 0 ...". (A loss in peace may be hard to stage; skip it if so.)
+2. In the war, units, buildings and warheads start from 0 and go up.
+3. After the ceasefire, once the popup shows "at peace" (up to a minute later, D23 amended), they stop moving and keep the war's totals. A hit after that isn't counted (A24). Save then, and again a few minutes later.
+4. **Wait more than a minute after the popup shows "at peace"** (A30), then start a second war: it starts again from 0.
+5. Check that the first strike of a war is counted. If a first hit or launch could ever come before the war-start event, the gate would drop it.
+Cities and population are not touched by this step (5.3b): they still show whole-game values.
 
 **5.3b:** population and cities lost start from 0 in the war, stop moving after the ceasefire, and start from 0 again in a second war.
 
