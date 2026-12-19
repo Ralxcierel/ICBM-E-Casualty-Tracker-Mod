@@ -20,9 +20,11 @@
     - Vanilla is safe because its FOR BOTH is empty, so the saver omits it. In vanilla SAVE9 (:2955-2957), the unexecuted EXECUTE is followed by END.
     - Active factions are safe: their FOR AI line is marked "triggered".
   - **Scope:** this is in every build since Phase 1, and in P12. It only bites when **loading** a save from a game with inactive factions. Full 10-faction games were unaffected (every earlier reload test). Reading the values from world.txt still works.
-  - **[DECISION D27] OPEN (developer):** the fix changes the faction-file layout, so D1 ("keep their original lines") needs the developer.
+  - **[DECISION D27] APPROVED (developer, 2026-12-18) and BUILT (582bcf9), awaiting the in-game reload test:**
     - Proposal: one section only. FOR BOTH holds a single `CT_FactionStart()` call, which calls `SetCommonAIEvents()` when `SelfID!=PlayerID`, then our setups. FOR AI is removed.
-    - [ASSUMPTION A29] In single player, the AI factions are the active factions other than PlayerID.
+    - [ASSUMPTION A29] In single player, the AI factions are the active factions other than PlayerID. Ch17: PlayerID is -1 if there is none, so then every faction gets the AI events, as FOR AI did. Its value at game start is unverified, but `SetCommonAIEvents()` is empty in every base mode, so a wrong value shows no symptom.
+    - **Review:** self-review plus 1 independent round. No bugs. It confirmed from the save format that an inactive faction will now save `FOR PLAYER` / `FOR BOTH` / `EXECUTE "CT_P12Start" ` / `END`, the vanilla shape. Its 2 doc fixes and 3 comment nits were applied, not re-reviewed (docs and comments only).
+    - **Test:** a new game with some factions inactive. Save, then load that save (step 0 of the 5.1 checklist in PHASE5_PLAN.md).
 
 **Phase 4 SIGNED OFF by the developer (2026-12-18). Steps 4.1 (probe P11), 4.2 (population lost) and 4.3 (cities lost) are built, reviewed, tested and committed; 4.4 is skipped (D20 = A). No Phase 5 work has started. Step 4.2 (population lost) PASSED and was committed in c446555. Step 4.1 (probe P11) was tested and committed in a1e60ca.** Phase 3 was signed off on 2026-12-18. The Phase 4 plan (`PHASE4_PLAN.md`) was approved as written, with D18-D22 and Q7 (CLAUDE.md).
 - **4.3 test (new Conquest game, NA vs Central America only: the other 8 factions were inactive, `Active false`):**
@@ -332,7 +334,7 @@ Review history:
   - Message popups: closing one is fine; the next minute shows a new one.
 - **Rules learned for Phase 2+:**
   1. Define blocks above their callers.
-  2. Register every trigger from the last section (FOR BOTH).
+  2. Register every trigger from FOR BOTH, which is the only section and holds exactly ONE call (D27). New setups go inside `CT_FactionStart()`.
   3. Never save text values longer than ~100 characters.
   4. Gate player-facing messages with SelfID==PlayerID.
 - Phase 4 note: use `STAT("INITIAL_POPULATION")` / `INITIAL_ORIGINAL_POPULATION` as the baseline (Scenario/LIB/Common.txt:2,6), not first-minute samples.
