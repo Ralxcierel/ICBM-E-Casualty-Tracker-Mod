@@ -286,9 +286,13 @@ I check `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar` in the sav
 3. Optional: let AI factions fight each other (or wait for one to), then save.
 I check that the player's `CT_ER<item><ID>` values match each faction's own `CT_UnitsLost`, `CT_BuildingsLost`, cities, `CT_WarheadsLaunched` and `CT_ConflictNo` in the save, allowing for up to a minute of lag, that slot `<ID>` holds faction `<ID>`'s own figures (A31: the two PARMs are matched by position, untested for two ints), and that no other faction stores any.
 
-**5.4b:** in a war, the popup shows the enemy's units, buildings, cities, population and warheads. I check them against the save. If possible:
-- fight two enemies, one of them already at war with someone else
-- end the war with one of them, then resume it while the other war goes on (Q10)
+**5.4b** (new Conquest game as North America; save after each step):
+0. The map loads (FACTION_NAME is docs-only, A32). If it doesn't, report the error line.
+1. Declare war. Within a minute or two the popup gains "; enemy <name>: units ..., buildings ..., cities ..., population lost ..., warheads launched ...", starting near 0 and growing as you hit them.
+2. If possible, declare war on a second enemy that is **already at war with someone else**: its line should start near 0 (its growth since your war began), not at its whole war total.
+3. Ceasefire with one enemy while the other war goes on: its line stays, frozen. If possible, resume that war later (after its ceasefire runs out): its figures continue from the frozen ones (Q10).
+4. End every war: once "at peace", the enemy lines stay with their final figures. A second conflict (after more than a minute, A30) clears them and starts again.
+I check the figures against each enemy's own values and `CT_ES*` / `CT_EF*` in the save, allowing a minute of lag (A25). The AI factions' `CT_ES*` / `CT_EF*` must stay 0 (player only).
 
 **5.5a:**
 1. End the war by a ceasefire: the summary appears once, with both sides' figures.
@@ -317,6 +321,8 @@ I check that the player's `CT_ER<item><ID>` values match each faction's own `CT_
 - **[ASSUMPTION A26]** All factions' minute timers fire in the same tick, in an unknown order. The design doesn't depend on that order.
 - **[ASSUMPTION A27]** Faction IDs run 0-9 on this map.
 - **[ASSUMPTION A30]** (step 5.2 review) A ceasefire and a new war within the same minute are merged into one conflict, because the end is seen only by the minute timer. Fixing it needs saved per-enemy state. **Accepted as a known limit by the developer (2026-12-19).**
+- **[ASSUMPTION A32]** (step 5.4b) `FACTION_NAME(id)` (docs only, ch17) loads and returns the faction's name. Fallback if not: a hardcoded name per ID for this map.
+- **Known limit (step 5.4b):** an enemy whose ended pair war left all-zero figures drops off the popup in peace (shown only while at war or with a frozen figure above 0).
 - **[ASSUMPTION A31]** (step 5.4a review) A throw's two PARMs reach the `->( )` captures by position. P3 sent a string and an int, so it couldn't tell position from type. The 5.4a test checks it. **HOLDS (5.4a test, 2026-12-19).**
 - **[ASSUMPTION A28]** A faction's 5 reports in a tick arrive in order. `CT_RN` is sent last, so a mixed batch stays safe.
 - **Carried to Phase 6:** live display vs. end-of-war summary only, or both. Phase 5 builds both in temporary form, so either choice works.

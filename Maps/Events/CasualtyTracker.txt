@@ -1210,10 +1210,441 @@ BLOCK int CT_WarCities()
   return V
 END
 
+// ---------------------------------------------------------------------------------------------
+// Phase 5 step 5.4b: per-enemy figures (PHASE5_PLAN.md 3.3, D26 totals only, Q10, A25). Runs in the
+// player's script only (SelfID==PlayerID). Per enemy ID i the player keeps start values (CT_ES*),
+// frozen values of ended pair wars (CT_EF*) and a pair flag (CT_EAtWar<i>), set from
+// CT_AtWarWith(i) in CT_CheckWar, so pairs follow the same rule as the conflict.
+// The display rule is applied at display time, never on arrival, so the order of the reports in
+// a tick doesn't matter (A26, A28):
+//   - i's reported conflict number > its number at the pair's start: i started a new conflict
+//     since then and reset to 0, so the figure is the report itself;
+//   - otherwise: the report minus the start value (an enemy already at war elsewhere shows only
+//     its growth since this war began); a stale report gives 0. Clamped at 0.
+//   - population: CT_PopulationLost(i) now minus its start value (read live, no report).
+// Shown figure = frozen (ended stretches) + current stretch while the pair is at war.
+// ASSUMPTION A25 (accepted in the plan): off by up to a minute's losses at each end of a pair war.
+// Forms: int blocks with several int parameters (Scenario/LIB/Invasion.txt:40, 4 parameters);
+// everything else as in the blocks above (in-game).
+// ---------------------------------------------------------------------------------------------
+
+// The current stretch of one reported item of an enemy (the display rule above).
+BLOCK int CT_EnemyNow(int Rep, int Start, int RepNo, int StartNo)
+  def int V = Rep - Start
+  if (RepNo>StartNo)
+    V = Rep
+  end
+  if (V<0)
+    V = 0
+  end
+  return V
+END
+
+// The current stretch of an enemy's population lost, read live.
+BLOCK int CT_EnemyPopNow(int ID, int Start)
+  def int V = CT_PopulationLost(ID) - Start
+  if (V<0)
+    V = 0
+  end
+  return V
+END
+
+// Clears every pair's start values, frozen values and flag. Called when the player's conflict
+// starts, BEFORE the pairs are detected (3.3 order: clear, detect, take start values). The latest
+// reports (CT_ER*) are never cleared. Generated.
+BLOCK CT_ClearPairs()
+  CT_ESU0 = 0
+  CT_ESB0 = 0
+  CT_ESC0 = 0
+  CT_ESW0 = 0
+  CT_ESN0 = 0
+  CT_ESP0 = 0
+  CT_EFU0 = 0
+  CT_EFB0 = 0
+  CT_EFC0 = 0
+  CT_EFW0 = 0
+  CT_EFP0 = 0
+  CT_EAtWar0 = 0
+  CT_ESU1 = 0
+  CT_ESB1 = 0
+  CT_ESC1 = 0
+  CT_ESW1 = 0
+  CT_ESN1 = 0
+  CT_ESP1 = 0
+  CT_EFU1 = 0
+  CT_EFB1 = 0
+  CT_EFC1 = 0
+  CT_EFW1 = 0
+  CT_EFP1 = 0
+  CT_EAtWar1 = 0
+  CT_ESU2 = 0
+  CT_ESB2 = 0
+  CT_ESC2 = 0
+  CT_ESW2 = 0
+  CT_ESN2 = 0
+  CT_ESP2 = 0
+  CT_EFU2 = 0
+  CT_EFB2 = 0
+  CT_EFC2 = 0
+  CT_EFW2 = 0
+  CT_EFP2 = 0
+  CT_EAtWar2 = 0
+  CT_ESU3 = 0
+  CT_ESB3 = 0
+  CT_ESC3 = 0
+  CT_ESW3 = 0
+  CT_ESN3 = 0
+  CT_ESP3 = 0
+  CT_EFU3 = 0
+  CT_EFB3 = 0
+  CT_EFC3 = 0
+  CT_EFW3 = 0
+  CT_EFP3 = 0
+  CT_EAtWar3 = 0
+  CT_ESU4 = 0
+  CT_ESB4 = 0
+  CT_ESC4 = 0
+  CT_ESW4 = 0
+  CT_ESN4 = 0
+  CT_ESP4 = 0
+  CT_EFU4 = 0
+  CT_EFB4 = 0
+  CT_EFC4 = 0
+  CT_EFW4 = 0
+  CT_EFP4 = 0
+  CT_EAtWar4 = 0
+  CT_ESU5 = 0
+  CT_ESB5 = 0
+  CT_ESC5 = 0
+  CT_ESW5 = 0
+  CT_ESN5 = 0
+  CT_ESP5 = 0
+  CT_EFU5 = 0
+  CT_EFB5 = 0
+  CT_EFC5 = 0
+  CT_EFW5 = 0
+  CT_EFP5 = 0
+  CT_EAtWar5 = 0
+  CT_ESU6 = 0
+  CT_ESB6 = 0
+  CT_ESC6 = 0
+  CT_ESW6 = 0
+  CT_ESN6 = 0
+  CT_ESP6 = 0
+  CT_EFU6 = 0
+  CT_EFB6 = 0
+  CT_EFC6 = 0
+  CT_EFW6 = 0
+  CT_EFP6 = 0
+  CT_EAtWar6 = 0
+  CT_ESU7 = 0
+  CT_ESB7 = 0
+  CT_ESC7 = 0
+  CT_ESW7 = 0
+  CT_ESN7 = 0
+  CT_ESP7 = 0
+  CT_EFU7 = 0
+  CT_EFB7 = 0
+  CT_EFC7 = 0
+  CT_EFW7 = 0
+  CT_EFP7 = 0
+  CT_EAtWar7 = 0
+  CT_ESU8 = 0
+  CT_ESB8 = 0
+  CT_ESC8 = 0
+  CT_ESW8 = 0
+  CT_ESN8 = 0
+  CT_ESP8 = 0
+  CT_EFU8 = 0
+  CT_EFB8 = 0
+  CT_EFC8 = 0
+  CT_EFW8 = 0
+  CT_EFP8 = 0
+  CT_EAtWar8 = 0
+  CT_ESU9 = 0
+  CT_ESB9 = 0
+  CT_ESC9 = 0
+  CT_ESW9 = 0
+  CT_ESN9 = 0
+  CT_ESP9 = 0
+  CT_EFU9 = 0
+  CT_EFB9 = 0
+  CT_EFC9 = 0
+  CT_EFW9 = 0
+  CT_EFP9 = 0
+  CT_EAtWar9 = 0
+END
+
+// Pair with faction ID 0: starts it (start values from the latest reports) or ends it (adds
+// the stretch to the frozen values, Q10). Generated; the same for every ID.
+BLOCK CT_Pair0()
+  if (CT_AtWarWith(0)==1)
+    if (CT_EAtWar0==0)
+      CT_EAtWar0 = 1
+      CT_ESU0 = CT_ERU0
+      CT_ESB0 = CT_ERB0
+      CT_ESC0 = CT_ERC0
+      CT_ESW0 = CT_ERW0
+      CT_ESN0 = CT_ERN0
+      CT_ESP0 = CT_PopulationLost(0)
+    end
+  else
+    if (CT_EAtWar0==1)
+      CT_EFU0 = CT_EFU0 + CT_EnemyNow(CT_ERU0, CT_ESU0, CT_ERN0, CT_ESN0)
+      CT_EFB0 = CT_EFB0 + CT_EnemyNow(CT_ERB0, CT_ESB0, CT_ERN0, CT_ESN0)
+      CT_EFC0 = CT_EFC0 + CT_EnemyNow(CT_ERC0, CT_ESC0, CT_ERN0, CT_ESN0)
+      CT_EFW0 = CT_EFW0 + CT_EnemyNow(CT_ERW0, CT_ESW0, CT_ERN0, CT_ESN0)
+      CT_EFP0 = CT_EFP0 + CT_EnemyPopNow(0, CT_ESP0)
+      CT_EAtWar0 = 0
+    end
+  end
+END
+
+// Pair with faction ID 1: starts it (start values from the latest reports) or ends it (adds
+// the stretch to the frozen values, Q10). Generated; the same for every ID.
+BLOCK CT_Pair1()
+  if (CT_AtWarWith(1)==1)
+    if (CT_EAtWar1==0)
+      CT_EAtWar1 = 1
+      CT_ESU1 = CT_ERU1
+      CT_ESB1 = CT_ERB1
+      CT_ESC1 = CT_ERC1
+      CT_ESW1 = CT_ERW1
+      CT_ESN1 = CT_ERN1
+      CT_ESP1 = CT_PopulationLost(1)
+    end
+  else
+    if (CT_EAtWar1==1)
+      CT_EFU1 = CT_EFU1 + CT_EnemyNow(CT_ERU1, CT_ESU1, CT_ERN1, CT_ESN1)
+      CT_EFB1 = CT_EFB1 + CT_EnemyNow(CT_ERB1, CT_ESB1, CT_ERN1, CT_ESN1)
+      CT_EFC1 = CT_EFC1 + CT_EnemyNow(CT_ERC1, CT_ESC1, CT_ERN1, CT_ESN1)
+      CT_EFW1 = CT_EFW1 + CT_EnemyNow(CT_ERW1, CT_ESW1, CT_ERN1, CT_ESN1)
+      CT_EFP1 = CT_EFP1 + CT_EnemyPopNow(1, CT_ESP1)
+      CT_EAtWar1 = 0
+    end
+  end
+END
+
+// Pair with faction ID 2: starts it (start values from the latest reports) or ends it (adds
+// the stretch to the frozen values, Q10). Generated; the same for every ID.
+BLOCK CT_Pair2()
+  if (CT_AtWarWith(2)==1)
+    if (CT_EAtWar2==0)
+      CT_EAtWar2 = 1
+      CT_ESU2 = CT_ERU2
+      CT_ESB2 = CT_ERB2
+      CT_ESC2 = CT_ERC2
+      CT_ESW2 = CT_ERW2
+      CT_ESN2 = CT_ERN2
+      CT_ESP2 = CT_PopulationLost(2)
+    end
+  else
+    if (CT_EAtWar2==1)
+      CT_EFU2 = CT_EFU2 + CT_EnemyNow(CT_ERU2, CT_ESU2, CT_ERN2, CT_ESN2)
+      CT_EFB2 = CT_EFB2 + CT_EnemyNow(CT_ERB2, CT_ESB2, CT_ERN2, CT_ESN2)
+      CT_EFC2 = CT_EFC2 + CT_EnemyNow(CT_ERC2, CT_ESC2, CT_ERN2, CT_ESN2)
+      CT_EFW2 = CT_EFW2 + CT_EnemyNow(CT_ERW2, CT_ESW2, CT_ERN2, CT_ESN2)
+      CT_EFP2 = CT_EFP2 + CT_EnemyPopNow(2, CT_ESP2)
+      CT_EAtWar2 = 0
+    end
+  end
+END
+
+// Pair with faction ID 3: starts it (start values from the latest reports) or ends it (adds
+// the stretch to the frozen values, Q10). Generated; the same for every ID.
+BLOCK CT_Pair3()
+  if (CT_AtWarWith(3)==1)
+    if (CT_EAtWar3==0)
+      CT_EAtWar3 = 1
+      CT_ESU3 = CT_ERU3
+      CT_ESB3 = CT_ERB3
+      CT_ESC3 = CT_ERC3
+      CT_ESW3 = CT_ERW3
+      CT_ESN3 = CT_ERN3
+      CT_ESP3 = CT_PopulationLost(3)
+    end
+  else
+    if (CT_EAtWar3==1)
+      CT_EFU3 = CT_EFU3 + CT_EnemyNow(CT_ERU3, CT_ESU3, CT_ERN3, CT_ESN3)
+      CT_EFB3 = CT_EFB3 + CT_EnemyNow(CT_ERB3, CT_ESB3, CT_ERN3, CT_ESN3)
+      CT_EFC3 = CT_EFC3 + CT_EnemyNow(CT_ERC3, CT_ESC3, CT_ERN3, CT_ESN3)
+      CT_EFW3 = CT_EFW3 + CT_EnemyNow(CT_ERW3, CT_ESW3, CT_ERN3, CT_ESN3)
+      CT_EFP3 = CT_EFP3 + CT_EnemyPopNow(3, CT_ESP3)
+      CT_EAtWar3 = 0
+    end
+  end
+END
+
+// Pair with faction ID 4: starts it (start values from the latest reports) or ends it (adds
+// the stretch to the frozen values, Q10). Generated; the same for every ID.
+BLOCK CT_Pair4()
+  if (CT_AtWarWith(4)==1)
+    if (CT_EAtWar4==0)
+      CT_EAtWar4 = 1
+      CT_ESU4 = CT_ERU4
+      CT_ESB4 = CT_ERB4
+      CT_ESC4 = CT_ERC4
+      CT_ESW4 = CT_ERW4
+      CT_ESN4 = CT_ERN4
+      CT_ESP4 = CT_PopulationLost(4)
+    end
+  else
+    if (CT_EAtWar4==1)
+      CT_EFU4 = CT_EFU4 + CT_EnemyNow(CT_ERU4, CT_ESU4, CT_ERN4, CT_ESN4)
+      CT_EFB4 = CT_EFB4 + CT_EnemyNow(CT_ERB4, CT_ESB4, CT_ERN4, CT_ESN4)
+      CT_EFC4 = CT_EFC4 + CT_EnemyNow(CT_ERC4, CT_ESC4, CT_ERN4, CT_ESN4)
+      CT_EFW4 = CT_EFW4 + CT_EnemyNow(CT_ERW4, CT_ESW4, CT_ERN4, CT_ESN4)
+      CT_EFP4 = CT_EFP4 + CT_EnemyPopNow(4, CT_ESP4)
+      CT_EAtWar4 = 0
+    end
+  end
+END
+
+// Pair with faction ID 5: starts it (start values from the latest reports) or ends it (adds
+// the stretch to the frozen values, Q10). Generated; the same for every ID.
+BLOCK CT_Pair5()
+  if (CT_AtWarWith(5)==1)
+    if (CT_EAtWar5==0)
+      CT_EAtWar5 = 1
+      CT_ESU5 = CT_ERU5
+      CT_ESB5 = CT_ERB5
+      CT_ESC5 = CT_ERC5
+      CT_ESW5 = CT_ERW5
+      CT_ESN5 = CT_ERN5
+      CT_ESP5 = CT_PopulationLost(5)
+    end
+  else
+    if (CT_EAtWar5==1)
+      CT_EFU5 = CT_EFU5 + CT_EnemyNow(CT_ERU5, CT_ESU5, CT_ERN5, CT_ESN5)
+      CT_EFB5 = CT_EFB5 + CT_EnemyNow(CT_ERB5, CT_ESB5, CT_ERN5, CT_ESN5)
+      CT_EFC5 = CT_EFC5 + CT_EnemyNow(CT_ERC5, CT_ESC5, CT_ERN5, CT_ESN5)
+      CT_EFW5 = CT_EFW5 + CT_EnemyNow(CT_ERW5, CT_ESW5, CT_ERN5, CT_ESN5)
+      CT_EFP5 = CT_EFP5 + CT_EnemyPopNow(5, CT_ESP5)
+      CT_EAtWar5 = 0
+    end
+  end
+END
+
+// Pair with faction ID 6: starts it (start values from the latest reports) or ends it (adds
+// the stretch to the frozen values, Q10). Generated; the same for every ID.
+BLOCK CT_Pair6()
+  if (CT_AtWarWith(6)==1)
+    if (CT_EAtWar6==0)
+      CT_EAtWar6 = 1
+      CT_ESU6 = CT_ERU6
+      CT_ESB6 = CT_ERB6
+      CT_ESC6 = CT_ERC6
+      CT_ESW6 = CT_ERW6
+      CT_ESN6 = CT_ERN6
+      CT_ESP6 = CT_PopulationLost(6)
+    end
+  else
+    if (CT_EAtWar6==1)
+      CT_EFU6 = CT_EFU6 + CT_EnemyNow(CT_ERU6, CT_ESU6, CT_ERN6, CT_ESN6)
+      CT_EFB6 = CT_EFB6 + CT_EnemyNow(CT_ERB6, CT_ESB6, CT_ERN6, CT_ESN6)
+      CT_EFC6 = CT_EFC6 + CT_EnemyNow(CT_ERC6, CT_ESC6, CT_ERN6, CT_ESN6)
+      CT_EFW6 = CT_EFW6 + CT_EnemyNow(CT_ERW6, CT_ESW6, CT_ERN6, CT_ESN6)
+      CT_EFP6 = CT_EFP6 + CT_EnemyPopNow(6, CT_ESP6)
+      CT_EAtWar6 = 0
+    end
+  end
+END
+
+// Pair with faction ID 7: starts it (start values from the latest reports) or ends it (adds
+// the stretch to the frozen values, Q10). Generated; the same for every ID.
+BLOCK CT_Pair7()
+  if (CT_AtWarWith(7)==1)
+    if (CT_EAtWar7==0)
+      CT_EAtWar7 = 1
+      CT_ESU7 = CT_ERU7
+      CT_ESB7 = CT_ERB7
+      CT_ESC7 = CT_ERC7
+      CT_ESW7 = CT_ERW7
+      CT_ESN7 = CT_ERN7
+      CT_ESP7 = CT_PopulationLost(7)
+    end
+  else
+    if (CT_EAtWar7==1)
+      CT_EFU7 = CT_EFU7 + CT_EnemyNow(CT_ERU7, CT_ESU7, CT_ERN7, CT_ESN7)
+      CT_EFB7 = CT_EFB7 + CT_EnemyNow(CT_ERB7, CT_ESB7, CT_ERN7, CT_ESN7)
+      CT_EFC7 = CT_EFC7 + CT_EnemyNow(CT_ERC7, CT_ESC7, CT_ERN7, CT_ESN7)
+      CT_EFW7 = CT_EFW7 + CT_EnemyNow(CT_ERW7, CT_ESW7, CT_ERN7, CT_ESN7)
+      CT_EFP7 = CT_EFP7 + CT_EnemyPopNow(7, CT_ESP7)
+      CT_EAtWar7 = 0
+    end
+  end
+END
+
+// Pair with faction ID 8: starts it (start values from the latest reports) or ends it (adds
+// the stretch to the frozen values, Q10). Generated; the same for every ID.
+BLOCK CT_Pair8()
+  if (CT_AtWarWith(8)==1)
+    if (CT_EAtWar8==0)
+      CT_EAtWar8 = 1
+      CT_ESU8 = CT_ERU8
+      CT_ESB8 = CT_ERB8
+      CT_ESC8 = CT_ERC8
+      CT_ESW8 = CT_ERW8
+      CT_ESN8 = CT_ERN8
+      CT_ESP8 = CT_PopulationLost(8)
+    end
+  else
+    if (CT_EAtWar8==1)
+      CT_EFU8 = CT_EFU8 + CT_EnemyNow(CT_ERU8, CT_ESU8, CT_ERN8, CT_ESN8)
+      CT_EFB8 = CT_EFB8 + CT_EnemyNow(CT_ERB8, CT_ESB8, CT_ERN8, CT_ESN8)
+      CT_EFC8 = CT_EFC8 + CT_EnemyNow(CT_ERC8, CT_ESC8, CT_ERN8, CT_ESN8)
+      CT_EFW8 = CT_EFW8 + CT_EnemyNow(CT_ERW8, CT_ESW8, CT_ERN8, CT_ESN8)
+      CT_EFP8 = CT_EFP8 + CT_EnemyPopNow(8, CT_ESP8)
+      CT_EAtWar8 = 0
+    end
+  end
+END
+
+// Pair with faction ID 9: starts it (start values from the latest reports) or ends it (adds
+// the stretch to the frozen values, Q10). Generated; the same for every ID.
+BLOCK CT_Pair9()
+  if (CT_AtWarWith(9)==1)
+    if (CT_EAtWar9==0)
+      CT_EAtWar9 = 1
+      CT_ESU9 = CT_ERU9
+      CT_ESB9 = CT_ERB9
+      CT_ESC9 = CT_ERC9
+      CT_ESW9 = CT_ERW9
+      CT_ESN9 = CT_ERN9
+      CT_ESP9 = CT_PopulationLost(9)
+    end
+  else
+    if (CT_EAtWar9==1)
+      CT_EFU9 = CT_EFU9 + CT_EnemyNow(CT_ERU9, CT_ESU9, CT_ERN9, CT_ESN9)
+      CT_EFB9 = CT_EFB9 + CT_EnemyNow(CT_ERB9, CT_ESB9, CT_ERN9, CT_ESN9)
+      CT_EFC9 = CT_EFC9 + CT_EnemyNow(CT_ERC9, CT_ESC9, CT_ERN9, CT_ESN9)
+      CT_EFW9 = CT_EFW9 + CT_EnemyNow(CT_ERW9, CT_ESW9, CT_ERN9, CT_ESN9)
+      CT_EFP9 = CT_EFP9 + CT_EnemyPopNow(9, CT_ESP9)
+      CT_EAtWar9 = 0
+    end
+  end
+END
+
+// Updates every pair. Player only (called from CT_CheckWar under SelfID==PlayerID).
+BLOCK CT_UpdatePairs()
+  CT_Pair0()
+  CT_Pair1()
+  CT_Pair2()
+  CT_Pair3()
+  CT_Pair4()
+  CT_Pair5()
+  CT_Pair6()
+  CT_Pair7()
+  CT_Pair8()
+  CT_Pair9()
+END
+
 // Compares "at war with anyone now" with the stored state, and starts or ends the conflict.
 // Step 5.3b: at the start it recounts the cities and takes the population and city baselines;
 // at the end it recounts again and freezes the conflict values, computed while CT_InConflict is
 // still 1 (PHASE5_PLAN.md 3.2).
+// Step 5.4b, player only: a new conflict first clears the pairs; then every call updates them
+// (pair starts and ends, Q10), after the conflict state is settled.
 // Safe to call any number of times: it changes nothing while the state is unchanged.
 // KNOWN LIMIT (ASSUMPTION A30, review 2026-12-18): the end is seen only by the minute timer, so a
 // ceasefire followed by a new war within the same minute (before the timer sees "at war with no
@@ -1239,6 +1670,9 @@ BLOCK CT_CheckWar()
       CT_CitiesWar = 0
       CT_ConflictStart = CURRENT_TICK
       CT_ConflictEnd = 0
+      if (SelfID==PlayerID)
+        CT_ClearPairs()
+      end
     end
   else
     if (CT_InConflict==1)
@@ -1248,6 +1682,9 @@ BLOCK CT_CheckWar()
       CT_InConflict = 0
       CT_ConflictEnd = CURRENT_TICK
     end
+  end
+  if (SelfID==PlayerID)
+    CT_UpdatePairs()
   end
 END
 
@@ -1521,6 +1958,13 @@ BLOCK CT_ShowLosses()
   def int OneMin = MINUTES(1)
   def int WarMin = 0
   def int WarCities = CT_WarCities()
+  def string EName = ""
+  def int ESum = 0
+  def int EU = 0
+  def int EB = 0
+  def int EC = 0
+  def int EW = 0
+  def int EP = 0
   if (CT_InConflict==1)
     WarMin = (CURRENT_TICK - CT_ConflictStart) / OneMin
     Txt = Txt + "war " + CT_ConflictNo
@@ -2076,6 +2520,260 @@ BLOCK CT_ShowLosses()
   end
   if (CT_W_Other>0)
     Txt = Txt + ", last other warhead: " + CT_LastOtherWarhead
+  end
+  // Step 5.4b: each enemy of this conflict (at war now, or with frozen figures from an ended pair
+  // war), totals only (D26). FACTION_NAME(id): docs only (ch17, ASSUMPTION A32). Generated.
+  // ESum leaves population out of the sum (raw people could overflow an int when added); a
+  // frozen population above 0 still counts as a figure.
+  ESum = CT_EFU0 + CT_EFB0 + CT_EFC0 + CT_EFW0
+  if (CT_EFP0>0)
+    ESum = 1
+  end
+  if (CT_EAtWar0==1 OR ESum>0)
+    EU = CT_EFU0
+    EB = CT_EFB0
+    EC = CT_EFC0
+    EW = CT_EFW0
+    EP = CT_EFP0
+    if (CT_EAtWar0==1)
+      EU = EU + CT_EnemyNow(CT_ERU0, CT_ESU0, CT_ERN0, CT_ESN0)
+      EB = EB + CT_EnemyNow(CT_ERB0, CT_ESB0, CT_ERN0, CT_ESN0)
+      EC = EC + CT_EnemyNow(CT_ERC0, CT_ESC0, CT_ERN0, CT_ESN0)
+      EW = EW + CT_EnemyNow(CT_ERW0, CT_ESW0, CT_ERN0, CT_ESN0)
+      EP = EP + CT_EnemyPopNow(0, CT_ESP0)
+    end
+    EName = FACTION_NAME(0)
+    Txt = Txt + "; enemy " + EName
+    Txt = Txt + ": units " + EU
+    Txt = Txt + ", buildings " + EB
+    Txt = Txt + ", cities " + EC
+    Txt = Txt + ", population lost " + EP
+    Txt = Txt + ", warheads launched " + EW
+  end
+  ESum = CT_EFU1 + CT_EFB1 + CT_EFC1 + CT_EFW1
+  if (CT_EFP1>0)
+    ESum = 1
+  end
+  if (CT_EAtWar1==1 OR ESum>0)
+    EU = CT_EFU1
+    EB = CT_EFB1
+    EC = CT_EFC1
+    EW = CT_EFW1
+    EP = CT_EFP1
+    if (CT_EAtWar1==1)
+      EU = EU + CT_EnemyNow(CT_ERU1, CT_ESU1, CT_ERN1, CT_ESN1)
+      EB = EB + CT_EnemyNow(CT_ERB1, CT_ESB1, CT_ERN1, CT_ESN1)
+      EC = EC + CT_EnemyNow(CT_ERC1, CT_ESC1, CT_ERN1, CT_ESN1)
+      EW = EW + CT_EnemyNow(CT_ERW1, CT_ESW1, CT_ERN1, CT_ESN1)
+      EP = EP + CT_EnemyPopNow(1, CT_ESP1)
+    end
+    EName = FACTION_NAME(1)
+    Txt = Txt + "; enemy " + EName
+    Txt = Txt + ": units " + EU
+    Txt = Txt + ", buildings " + EB
+    Txt = Txt + ", cities " + EC
+    Txt = Txt + ", population lost " + EP
+    Txt = Txt + ", warheads launched " + EW
+  end
+  ESum = CT_EFU2 + CT_EFB2 + CT_EFC2 + CT_EFW2
+  if (CT_EFP2>0)
+    ESum = 1
+  end
+  if (CT_EAtWar2==1 OR ESum>0)
+    EU = CT_EFU2
+    EB = CT_EFB2
+    EC = CT_EFC2
+    EW = CT_EFW2
+    EP = CT_EFP2
+    if (CT_EAtWar2==1)
+      EU = EU + CT_EnemyNow(CT_ERU2, CT_ESU2, CT_ERN2, CT_ESN2)
+      EB = EB + CT_EnemyNow(CT_ERB2, CT_ESB2, CT_ERN2, CT_ESN2)
+      EC = EC + CT_EnemyNow(CT_ERC2, CT_ESC2, CT_ERN2, CT_ESN2)
+      EW = EW + CT_EnemyNow(CT_ERW2, CT_ESW2, CT_ERN2, CT_ESN2)
+      EP = EP + CT_EnemyPopNow(2, CT_ESP2)
+    end
+    EName = FACTION_NAME(2)
+    Txt = Txt + "; enemy " + EName
+    Txt = Txt + ": units " + EU
+    Txt = Txt + ", buildings " + EB
+    Txt = Txt + ", cities " + EC
+    Txt = Txt + ", population lost " + EP
+    Txt = Txt + ", warheads launched " + EW
+  end
+  ESum = CT_EFU3 + CT_EFB3 + CT_EFC3 + CT_EFW3
+  if (CT_EFP3>0)
+    ESum = 1
+  end
+  if (CT_EAtWar3==1 OR ESum>0)
+    EU = CT_EFU3
+    EB = CT_EFB3
+    EC = CT_EFC3
+    EW = CT_EFW3
+    EP = CT_EFP3
+    if (CT_EAtWar3==1)
+      EU = EU + CT_EnemyNow(CT_ERU3, CT_ESU3, CT_ERN3, CT_ESN3)
+      EB = EB + CT_EnemyNow(CT_ERB3, CT_ESB3, CT_ERN3, CT_ESN3)
+      EC = EC + CT_EnemyNow(CT_ERC3, CT_ESC3, CT_ERN3, CT_ESN3)
+      EW = EW + CT_EnemyNow(CT_ERW3, CT_ESW3, CT_ERN3, CT_ESN3)
+      EP = EP + CT_EnemyPopNow(3, CT_ESP3)
+    end
+    EName = FACTION_NAME(3)
+    Txt = Txt + "; enemy " + EName
+    Txt = Txt + ": units " + EU
+    Txt = Txt + ", buildings " + EB
+    Txt = Txt + ", cities " + EC
+    Txt = Txt + ", population lost " + EP
+    Txt = Txt + ", warheads launched " + EW
+  end
+  ESum = CT_EFU4 + CT_EFB4 + CT_EFC4 + CT_EFW4
+  if (CT_EFP4>0)
+    ESum = 1
+  end
+  if (CT_EAtWar4==1 OR ESum>0)
+    EU = CT_EFU4
+    EB = CT_EFB4
+    EC = CT_EFC4
+    EW = CT_EFW4
+    EP = CT_EFP4
+    if (CT_EAtWar4==1)
+      EU = EU + CT_EnemyNow(CT_ERU4, CT_ESU4, CT_ERN4, CT_ESN4)
+      EB = EB + CT_EnemyNow(CT_ERB4, CT_ESB4, CT_ERN4, CT_ESN4)
+      EC = EC + CT_EnemyNow(CT_ERC4, CT_ESC4, CT_ERN4, CT_ESN4)
+      EW = EW + CT_EnemyNow(CT_ERW4, CT_ESW4, CT_ERN4, CT_ESN4)
+      EP = EP + CT_EnemyPopNow(4, CT_ESP4)
+    end
+    EName = FACTION_NAME(4)
+    Txt = Txt + "; enemy " + EName
+    Txt = Txt + ": units " + EU
+    Txt = Txt + ", buildings " + EB
+    Txt = Txt + ", cities " + EC
+    Txt = Txt + ", population lost " + EP
+    Txt = Txt + ", warheads launched " + EW
+  end
+  ESum = CT_EFU5 + CT_EFB5 + CT_EFC5 + CT_EFW5
+  if (CT_EFP5>0)
+    ESum = 1
+  end
+  if (CT_EAtWar5==1 OR ESum>0)
+    EU = CT_EFU5
+    EB = CT_EFB5
+    EC = CT_EFC5
+    EW = CT_EFW5
+    EP = CT_EFP5
+    if (CT_EAtWar5==1)
+      EU = EU + CT_EnemyNow(CT_ERU5, CT_ESU5, CT_ERN5, CT_ESN5)
+      EB = EB + CT_EnemyNow(CT_ERB5, CT_ESB5, CT_ERN5, CT_ESN5)
+      EC = EC + CT_EnemyNow(CT_ERC5, CT_ESC5, CT_ERN5, CT_ESN5)
+      EW = EW + CT_EnemyNow(CT_ERW5, CT_ESW5, CT_ERN5, CT_ESN5)
+      EP = EP + CT_EnemyPopNow(5, CT_ESP5)
+    end
+    EName = FACTION_NAME(5)
+    Txt = Txt + "; enemy " + EName
+    Txt = Txt + ": units " + EU
+    Txt = Txt + ", buildings " + EB
+    Txt = Txt + ", cities " + EC
+    Txt = Txt + ", population lost " + EP
+    Txt = Txt + ", warheads launched " + EW
+  end
+  ESum = CT_EFU6 + CT_EFB6 + CT_EFC6 + CT_EFW6
+  if (CT_EFP6>0)
+    ESum = 1
+  end
+  if (CT_EAtWar6==1 OR ESum>0)
+    EU = CT_EFU6
+    EB = CT_EFB6
+    EC = CT_EFC6
+    EW = CT_EFW6
+    EP = CT_EFP6
+    if (CT_EAtWar6==1)
+      EU = EU + CT_EnemyNow(CT_ERU6, CT_ESU6, CT_ERN6, CT_ESN6)
+      EB = EB + CT_EnemyNow(CT_ERB6, CT_ESB6, CT_ERN6, CT_ESN6)
+      EC = EC + CT_EnemyNow(CT_ERC6, CT_ESC6, CT_ERN6, CT_ESN6)
+      EW = EW + CT_EnemyNow(CT_ERW6, CT_ESW6, CT_ERN6, CT_ESN6)
+      EP = EP + CT_EnemyPopNow(6, CT_ESP6)
+    end
+    EName = FACTION_NAME(6)
+    Txt = Txt + "; enemy " + EName
+    Txt = Txt + ": units " + EU
+    Txt = Txt + ", buildings " + EB
+    Txt = Txt + ", cities " + EC
+    Txt = Txt + ", population lost " + EP
+    Txt = Txt + ", warheads launched " + EW
+  end
+  ESum = CT_EFU7 + CT_EFB7 + CT_EFC7 + CT_EFW7
+  if (CT_EFP7>0)
+    ESum = 1
+  end
+  if (CT_EAtWar7==1 OR ESum>0)
+    EU = CT_EFU7
+    EB = CT_EFB7
+    EC = CT_EFC7
+    EW = CT_EFW7
+    EP = CT_EFP7
+    if (CT_EAtWar7==1)
+      EU = EU + CT_EnemyNow(CT_ERU7, CT_ESU7, CT_ERN7, CT_ESN7)
+      EB = EB + CT_EnemyNow(CT_ERB7, CT_ESB7, CT_ERN7, CT_ESN7)
+      EC = EC + CT_EnemyNow(CT_ERC7, CT_ESC7, CT_ERN7, CT_ESN7)
+      EW = EW + CT_EnemyNow(CT_ERW7, CT_ESW7, CT_ERN7, CT_ESN7)
+      EP = EP + CT_EnemyPopNow(7, CT_ESP7)
+    end
+    EName = FACTION_NAME(7)
+    Txt = Txt + "; enemy " + EName
+    Txt = Txt + ": units " + EU
+    Txt = Txt + ", buildings " + EB
+    Txt = Txt + ", cities " + EC
+    Txt = Txt + ", population lost " + EP
+    Txt = Txt + ", warheads launched " + EW
+  end
+  ESum = CT_EFU8 + CT_EFB8 + CT_EFC8 + CT_EFW8
+  if (CT_EFP8>0)
+    ESum = 1
+  end
+  if (CT_EAtWar8==1 OR ESum>0)
+    EU = CT_EFU8
+    EB = CT_EFB8
+    EC = CT_EFC8
+    EW = CT_EFW8
+    EP = CT_EFP8
+    if (CT_EAtWar8==1)
+      EU = EU + CT_EnemyNow(CT_ERU8, CT_ESU8, CT_ERN8, CT_ESN8)
+      EB = EB + CT_EnemyNow(CT_ERB8, CT_ESB8, CT_ERN8, CT_ESN8)
+      EC = EC + CT_EnemyNow(CT_ERC8, CT_ESC8, CT_ERN8, CT_ESN8)
+      EW = EW + CT_EnemyNow(CT_ERW8, CT_ESW8, CT_ERN8, CT_ESN8)
+      EP = EP + CT_EnemyPopNow(8, CT_ESP8)
+    end
+    EName = FACTION_NAME(8)
+    Txt = Txt + "; enemy " + EName
+    Txt = Txt + ": units " + EU
+    Txt = Txt + ", buildings " + EB
+    Txt = Txt + ", cities " + EC
+    Txt = Txt + ", population lost " + EP
+    Txt = Txt + ", warheads launched " + EW
+  end
+  ESum = CT_EFU9 + CT_EFB9 + CT_EFC9 + CT_EFW9
+  if (CT_EFP9>0)
+    ESum = 1
+  end
+  if (CT_EAtWar9==1 OR ESum>0)
+    EU = CT_EFU9
+    EB = CT_EFB9
+    EC = CT_EFC9
+    EW = CT_EFW9
+    EP = CT_EFP9
+    if (CT_EAtWar9==1)
+      EU = EU + CT_EnemyNow(CT_ERU9, CT_ESU9, CT_ERN9, CT_ESN9)
+      EB = EB + CT_EnemyNow(CT_ERB9, CT_ESB9, CT_ERN9, CT_ESN9)
+      EC = EC + CT_EnemyNow(CT_ERC9, CT_ESC9, CT_ERN9, CT_ESN9)
+      EW = EW + CT_EnemyNow(CT_ERW9, CT_ESW9, CT_ERN9, CT_ESN9)
+      EP = EP + CT_EnemyPopNow(9, CT_ESP9)
+    end
+    EName = FACTION_NAME(9)
+    Txt = Txt + "; enemy " + EName
+    Txt = Txt + ": units " + EU
+    Txt = Txt + ", buildings " + EB
+    Txt = Txt + ", cities " + EC
+    Txt = Txt + ", population lost " + EP
+    Txt = Txt + ", warheads launched " + EW
   end
   Message "CasualtyTracker - your losses: " + Txt Position TopLeft
 END
