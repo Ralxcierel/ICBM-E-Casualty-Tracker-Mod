@@ -11,7 +11,15 @@
 # PROGRESS
 
 ## Current phase
-**Phase 5: step 5.3b (population and city baselines) BUILT, REVIEWED and COMMITTED (96aaac9, 2026-12-19), AWAITING the developer's in-game test (PHASE5_PLAN.md section 5, 5.3b). Do not start 5.4a until the developer reports the results and gives the go-ahead (given for 5.3b on 2026-12-19).**
+**Phase 5: step 5.3b (population and city baselines) TESTED and PASSED (2026-12-19). Steps 5.1-5.3b are done. Awaiting the go-ahead for step 5.4a.**
+- **5.3b test (new Conquest game as North America). Saves: SAVE1 (22269), SAVE2 (58504), SAVE3 (113180), QUICK1/QUICK2 (141341, a quicksave and its reload), AUTO3, AUTO1, AUTO2, SAVE4 (295905), SAVE5 (314322), SAVE6 = DATA (320844).**
+  - **Check method:** NA's population lost = the sum of (initial - current) over the first 52 lines of the save's `Cities` / `WithInitial` list (NA's group; the other cities in that slice had no losses). The cities under 10% were counted from the same lines. Each figure below matched **exactly**.
+  - **Step 1, peace: PASS.** At SAVE2 NA had lost 517,527 people to its own nukes, and `CT_PopWar` / `CT_CitiesWar` are 0, so the popup shows 0.
+  - **Step 2, war 1 start: PASS.** It started at 58505, one tick after SAVE2. `CT_PopBase` 517527 = the pre-war loss, `CT_CitiesBase` 0. During the war Calgary went to 0 (`CT_CitiesLost` 1).
+  - **Step 3, end and freeze: PASS.** The conflict ended at 295201, a minute tick. `CT_PopWar` 1375679 = 1,893,206 (SAVE4) - 517,527, and `CT_CitiesWar` 1. The first screenshot shows exactly "at peace; ... cities 1 ... population lost 1375679", and warheads frozen at 18.
+  - **Self-nuke in peace: PASS.** At SAVE5 NA had lost 2,651,721 people (Winnipeg 758,515 down to 0), and `CT_CitiesLost` was 2. The frozen 1375679 / 1 didn't move.
+  - **Step 4, war 2: PASS.** It started at 314323, one tick after SAVE5 and about 5 minutes after "at peace". `CT_PopBase` 2651721 and `CT_CitiesBase` 2 match the save. The second screenshot shows "war 2, 1 min; units 0, buildings 0, cities 0 ... population lost 0; warheads launched 3".
+  - **Reload:** QUICK2 (a reload of QUICK1, during war 1) keeps every value. No reload after the freeze is visible in the saves (checklist step 3's reload). The developer reported "Saves ready" with no load errors.
 - **Step 5.3b (D24 A):**
   - Faction files (all 10 identical, CRLF) gain saved ints `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar`.
   - `CT_WarPop()` / `CT_WarCities()`: now minus the base while a conflict runs, the frozen value in peace (0 before any war), clamped at 0.
@@ -456,7 +464,6 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-1. **Wait for the developer's 5.3b test results** (PHASE5_PLAN.md section 5, 5.3b). Check `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar` in the saves against `CT_CitiesLost` and the city populations, as in the 4.2 check.
-2. After the go-ahead: **step 5.4a** (every faction sends its 5 reports each minute; the player's script stores the latest values; D25; PHASE5_PLAN.md 3.3).
-3. Possible later [QUESTION]: shrink the end-of-war window (about 24 losses in about 51 s in the 5.3a test) with a faster CT_CheckWar timer. Later cleanup: remove the dead CT_CitiesLost++ branch in CT_CountLoss.
-4. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
+1. **After the developer's go-ahead: step 5.4a** (every faction sends its 5 reports each minute; the player's script stores the latest values, visible in the save only; D25; PHASE5_PLAN.md 3.3 and section 4).
+2. Possible later [QUESTION]: shrink the end-of-war window (about 24 losses in about 51 s in the 5.3a test) with a faster CT_CheckWar timer. Later cleanup: remove the dead CT_CitiesLost++ branch in CT_CountLoss.
+3. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
