@@ -357,7 +357,44 @@ BLOCK CT_LossSetup()
   on each Destroyed inactive anything ->(unit Lost) CT_CountLoss(Lost)
 END
 
+// ---------------------------------------------------------------------------------------------
+// Phase 3: nuclear and EMP weapons launched (PHASE3_PLAN.md). Each faction counts its OWN launches:
+// Launched is sent to the launcher's owner (ch16). A launch counts as an expended weapon (D5);
+// a MIRV counts once, because releasing its warheads doesn't fire Launched (ch16; probe P10).
+// Two triggers (D16): NUKE matches missiles with a Nuclear-type explosion and EMP those with an
+// EMP-type one (ch15 missile_type_parm). ch03 types an explosion with no Type line as EMP when its
+// Damage is 0, which is why NUKE misses the EMP weapons (probe P10, test 2).
+// ---------------------------------------------------------------------------------------------
+
+// Counts one launch. M is the missile's definition name, e.g. "ICBM (1M Cobalt)" (probe P10).
+// Per-type counters come in step 3.3 (D14); M is passed now so the triggers needn't change then.
+BLOCK CT_CountLaunch(string M)
+  CT_WarheadsLaunched++
+END
+
+// Handler for the EMP trigger. A missile with both a Nuclear-type and an EMP-type explosion fires
+// BOTH triggers (probe P10, step 3.1b: one Nuclear ASAT gave NUKE +1 and EMP +1), so the EMP side
+// skips it and the NUKE side counts it (D17). In the base game that's only the Nuclear ASAT
+// (Units/Missile_defs.txt:1087: EMP_Blast and Nuke_ASAT_EMP, Damage 0, plus Tac_Nuke_2).
+// Known limit (D17): a missile from another mod with both explosion types would count twice.
+// String != : Scenario/Main/Main-4/EVENTS/Soviet Union.txt:143.
+BLOCK CT_CountEmpLaunch(string M)
+  if (M!="Nuclear ASAT")
+    CT_CountLaunch(M)
+  end
+END
+
+// Registers this faction's launch triggers. Called from FOR BOTH, the last section (probe P7).
+// "on each Launched NUKE ->(string M)" ran in probes P2 and P10; "on each Launched EMP
+// ->(string M)" ran in probe P10 step 3.1b (it fired for the Nuclear ASAT).
+BLOCK CT_LaunchSetup()
+  on each Launched NUKE ->(string M) CT_CountLaunch(M)
+  on each Launched EMP ->(string M) CT_CountEmpLaunch(M)
+END
+
 // TEMPORARY Phase 2 test display (D10), hardcoded English; the real display is Phase 6.
+// Phase 3 adds the launch total to the same popup (D15). "; " separates it: no "|" in message
+// text (removed in the Phase 1 review).
 // Shows the totals, then every type with at least one loss, on one line (ch15: a string literal
 // cannot span lines). String + int, and = on strings: ch15 "Operators"; probe P4 message.
 // Txt starts empty and the totals are added by assignment: in-game (2026-12-18) the ints in a
@@ -370,6 +407,7 @@ BLOCK CT_ShowLosses()
   Txt = Txt + ", buildings " + CT_BuildingsLost
   Txt = Txt + ", cities " + CT_CitiesLost
   Txt = Txt + ", other " + CT_L_Other
+  Txt = Txt + "; warheads launched " + CT_WarheadsLaunched
   if (CT_L_Central_Command_Bunker>0)
     Txt = Txt + ", Central_Command_Bunker " + CT_L_Central_Command_Bunker
   end
