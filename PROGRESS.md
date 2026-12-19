@@ -11,6 +11,30 @@
 # PROGRESS
 
 ## Current phase
+**Phase 5: step 5.3a (reset and gate) TESTED and PASSED (2026-12-19). A30 accepted by the developer (CLAUDE.md). Awaiting the go-ahead for step 5.3b.**
+- **5.3a test (new Conquest game as North America). Saves: SAVE1 (Time 0), SAVE2 (26052), AUTO1, SAVE3 (58014), SAVE4 (68967), AUTO2, SAVE5 (87804), SAVE6 (105684), SAVE7 (123167), SAVE8 (138065) = DATA. Read with a throwaway script.**
+  - **Developer's report:** loading works and keeps the values; the second war resets them; nuking your own land raises population lost outside a war (expected until 5.3b).
+  - **Step 1, gate in peace: PASS.** NA has units, buildings and warheads 0 at SAVE3 (58014), after its self-nuke in peace, so the peacetime launch wasn't counted. Every faction that is not in a conflict has all counters at 0 in every save. In the 5.2 test, peaceful Russia and East Asia had losses.
+  - **Step 2, war 1 (NA vs Central America): PASS.** It started at 58999, a War_Started tick (not a minute tick). The counts go up from 0: NA has 35 units at SAVE4 and 80 units / 5 buildings at SAVE5.
+  - **Step 3, ceasefire: PASS.** The CeaseFire expiry is 122955, so the ceasefire was at 86955. NA's conflict ended at 90001, the next minute tick, about 51 s later.
+    - In that window NA's count rose from 80 units (SAVE5, already after the ceasefire) to 104 units and 6 buildings. That is the known end-of-war window (D23 amended), not a gate bug: SAVE6 and SAVE7 then stay frozen at 104/6.
+    - Note for later: the window can hold a noticeable number of losses (about 24 here). A faster `CT_CheckWar` timer would shrink it. Not raised as a decision yet.
+  - **Step 4, war 2: PASS.** NA declared war on CA again at 123556, about 10 s after the ceasefire expired (122955) and well over a minute after "at peace". `CT_ConflictNo` is 2, and the counters were reset: SAVE8 has units 1 (Army_Division), buildings 1 (Security_Checkpoint). That matches the screenshot ("war 2, 3 min; units 1, buildings 1 ...").
+  - **Overlapping wars:** Central America stayed in conflict 1 throughout, because its war with South America (from 83293) went on past its ceasefire with NA. One conflict, as planned. East Asia and Asia Pacific started their first conflict at 137462.
+  - **Step 5 (first strike counted): not determinable** from the saves. Nothing points to a dropped first strike.
+  - **Reload:** the developer says loading keeps the values. This also closes the 5.2 reload question.
+- **Step 5.3a (BUILT and COMMITTED in 0d3bbeb, 2026-12-19):**
+  - New generated block `CT_ResetCounts()` zeroes the 71 `CT_L_*` + `CT_L_Other`, the 107 `CT_W_*` + `CT_W_Other`, `CT_UnitsLost`, `CT_BuildingsLost` and `CT_WarheadsLaunched`, and sets `CT_LastOther` / `CT_LastOtherWarhead` to "". `CT_CitiesLost`, `CT_OrigCities` and the conflict state are not touched.
+  - `CT_CheckWar()` calls it in the conflict-start branch, after `CT_ConflictNo++`.
+  - `CT_CountLoss` and `CT_CountLaunch` are wrapped in `if (CT_InConflict==1)`. The EMP handler goes through `CT_CountLaunch`. In peace the counters hold the last war's totals.
+  - No new globals and no new triggers. Cities and population still show whole-game values (step 5.3b).
+  - Known: a loss in the up-to-a-minute between a ceasefire and the timer seeing it still counts (D23 amended).
+  - **Review:** self-review plus 1 independent round, with no bugs. The names were checked by script against the faction file (180 match, none missing). Its fixes were applied and not re-reviewed (checklist and comments only): step 4 waits more than a minute after "at peace" (A30), a new step 5 checks that a war's first strike is counted, and 2 citation nits.
+  - **Test asked for:** PHASE5_PLAN.md section 5, 5.3a (steps 1-5).
+
+# PROGRESS
+
+## Current phase
 **Phase 5: step 5.2 (conflict state) TESTED and PASSED (2026-12-19). Awaiting the developer's go-ahead for step 5.3a, plus a decision on A30 (see Next step). One open point: whether war 2 was played from a reloaded save (test step 2).**
 - **5.2 test (new Conquest game as North America; 7 active factions, 3 inactive). Read from world.txt with a throwaway script:**
   - **Saves:** SAVE1 (Time 0), SAVE2 (35713), AUTO1 (36013), SAVE3 (53097), AUTO2 (72017), SAVE4 (89220), SAVE5 (91715), DATA (94167). The developer reports that loading the saves works.
@@ -422,7 +446,6 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-1. **Wait for the developer's 5.3a test results** (PHASE5_PLAN.md section 5, 5.3a). Check the `CT_L_*`, `CT_W_*` and total values in the saves against the conflict ticks.
-2. Still open with the developer: **[DECISION] A30** (accept the same-minute merge, recommended, or add per-enemy state), and whether war 2 in the 5.2 test was played from a reloaded save.
-3. After the go-ahead: **step 5.3b** (population and city baselines: `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar`, the freeze at conflict end, and the popup switched to conflict values; PHASE5_PLAN.md 3.2).
-4. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
+1. **After the developer's go-ahead: step 5.3b** (population and city baselines: `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar`, the freeze at conflict end, the timer order, and the popup switched to conflict values; PHASE5_PLAN.md 3.2 and section 4). It also fixes "population lost goes up outside a war", which the developer saw in 5.3a.
+2. Possible later [QUESTION]: shrink the end-of-war window (about 24 losses in about 51 s in the 5.3a test) with a faster CT_CheckWar timer.
+3. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.

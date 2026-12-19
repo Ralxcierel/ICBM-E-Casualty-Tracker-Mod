@@ -307,7 +307,7 @@ Cities and population are not touched by this step (5.3b): they still show whole
 - **[ASSUMPTION A25]** An enemy's figures can be off by up to a minute's losses, either way, at each end of a pair war. Recommendation: accept it in Phase 5.
 - **[ASSUMPTION A26]** All factions' minute timers fire in the same tick, in an unknown order. The design doesn't depend on that order.
 - **[ASSUMPTION A27]** Faction IDs run 0-9 on this map.
-- **[ASSUMPTION A30]** (step 5.2 review) A ceasefire and a new war within the same minute are merged into one conflict, because the end is seen only by the minute timer. Fixing it needs saved per-enemy state (a new [DECISION]); raised with the 5.2 results.
+- **[ASSUMPTION A30]** (step 5.2 review) A ceasefire and a new war within the same minute are merged into one conflict, because the end is seen only by the minute timer. Fixing it needs saved per-enemy state. **Accepted as a known limit by the developer (2026-12-19).**
 - **[ASSUMPTION A28]** A faction's 5 reports in a tick arrive in order. `CT_RN` is sent last, so a mixed batch stays safe.
 - **Carried to Phase 6:** live display vs. end-of-war summary only, or both. Phase 5 builds both in temporary form, so either choice works.
 
