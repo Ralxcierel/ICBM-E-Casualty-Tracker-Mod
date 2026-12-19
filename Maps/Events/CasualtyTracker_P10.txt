@@ -15,10 +15,30 @@
 //   - A MIRV: if Launches rises by 1 and Heads stays flat, the release fires nothing (A6 false).
 //     If Heads rises by the warhead count (3x... = 3, 6x... = 6; some carry 8 or 12), the
 //     release fires Launched for each warhead (A6 true), and step 3.2 skips the 6 names (D13).
-//   - A defensive interceptor (or torpedo, EMP): its name showing up in Name1-3 means NUKE
-//     matches it (A7, input for Q4/Q5).
+//   - A defensive interceptor (or torpedo, EMP): its name showing up in Name1-3 with no "EMP "
+//     prefix means NUKE matches it (A7, input for Q4/Q5).
 //   AI launches between saves also count, and only 3 names are kept, so save right after
 //   each launch and compare the names, not only the counts.
+// STEP 3.1b (2026-12-18, D16): a second trigger, "on each Launched EMP ->(string M)", calls
+// CT_P10E(M). EMP is a missile filter in ch15 (missile_type_parm: "has an explosion of the EMP
+// type"); no shipped game file uses it, so it is docs only until this test. CT_P10E counts into
+// its own global, CT_P10Emp, and pushes "EMP " + the name into the same Name1-3 slots, so each
+// slot shows which trigger reported it (no prefix = NUKE, "EMP " prefix = EMP).
+// HOW TO READ 3.1b:
+//   - An EMP weapon (e.g. ICBM (1M EMP)): Emp +1 and an "EMP ..." name means Launched EMP works.
+//     If Launches also rises for the same launch, the missile fires both triggers and D16 would
+//     count it twice.
+//   - A nuclear weapon (e.g. a Nuclear SAM or ABM): Launches +1 and Emp unchanged, as before.
+//   - The Nuclear ASAT (Units/Missile_defs.txt:1087) carries two zero-damage explosions
+//     (EMP_Blast, Nuke_ASAT_EMP: Units/explosion.txt:1588, 1618) next to Tac_Nuke_2, so it may
+//     raise BOTH Launches and Emp: the likeliest double count under D16. Fire one to check.
+//     Why: ch03 (Explosions) types an explosion with no Type line as Nuclear when it has damage
+//     and a PollutionSize, and as EMP when its Damage is 0 (no MinCasualties). The same rule is
+//     why NUKE missed ICBM (1M EMP): both its explosions are Damage 0 (explosion.txt:1723).
+//     A missile that fires both triggers takes 2 of the 3 name slots, in either order.
+//   - Emp still 0 after an EMP launch: first check that CT_P10Emp is in world.txt and that
+//     Launches still rises for a nuclear launch (the file loaded). If so, Launched EMP doesn't
+//     fire for that weapon and D16 needs another look.
 // Delete this file, its USE line, the CT_P10 globals and the CT_P10Setup() call in the faction
 // files after the test. Saves made with P10 installed won't load once it's removed.
 //
@@ -54,10 +74,23 @@ BLOCK CT_P10(string M)
   CT_P10Name1 = M
 END
 
+// Step 3.1b. Same ring as CT_P10. String append with + is the form that runs in CT_ShowLosses
+// (Txt = Txt + "units " + ..., CasualtyTracker.txt:369, in-game, Phase 2); ch15 "Operators".
+// "EMP " + a name of at most 31 characters stays far under the ~100-character save limit.
+BLOCK CT_P10E(string M)
+  CT_P10Emp++
+  CT_P10Name3 = CT_P10Name2
+  CT_P10Name2 = CT_P10Name1
+  CT_P10Name1 = "EMP " + M
+END
+
 // Called from FOR BOTH, the last section, so the trigger saves safely (probe P7).
 // "on each Launched NUKE ->(string M)" is the form probe P2 ran in-game (Phase 1), and it gave
 // the missile's definition name (e.g. "500kt nuke_heavy", Units/Missile_defs.txt:1959).
 // Launched is sent to the launcher's owner (ch16), so each faction counts its own launches.
 BLOCK CT_P10Setup()
   on each Launched NUKE ->(string M) CT_P10(M)
+  // Step 3.1b. EMP filter: ch15 missile_type_parm. Comment kept off the trigger line: no shipped
+  // file shows a trailing comment on an "on" line.
+  on each Launched EMP ->(string M) CT_P10E(M)
 END

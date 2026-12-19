@@ -107,6 +107,11 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 
 - **D13** (2026-12-18) A MIRV counts as one warhead launch: one expended resource. Its separate warheads don't count.
 - **D15** (2026-12-18, Phase 3 plan approved as written) Warhead counts go in the same temporary test popup as losses.
+- **D14** (2026-12-18) One counter per missile type (option A in `PHASE3_PLAN.md` 3.2), generated from `Missile_defs.txt`, plus a total and `CT_W_Other`.
+- **D16** (2026-12-18) Count launches with two triggers, `on each Launched NUKE ->(string M)` and `on each Launched EMP ->(string M)`, both feeding the same counter block. Reason: `NUKE` matches only explosions of the Nuclear type (ch15), and EMP weapons have zero-damage explosions, which the game types as EMP (`Units/explosion.txt:1723`, comments at :56, :72).
+- **Q4** (2026-12-18) Defensive nuclear weapons (ABMs, SAMs, torpedoes, depth charges, artillery) **count**, shown per type.
+- **Q5** (2026-12-18) EMP weapons count (follows from D16). Chemical and biological weapons stay out (CLAUDE.md scope: nuclear warheads).
+- **Testing saves** (developer, 2026-12-18) Every test uses a new game. Older saves are not needed, so test steps carry no save-incompatibility warnings.
 
 ## Commands
 

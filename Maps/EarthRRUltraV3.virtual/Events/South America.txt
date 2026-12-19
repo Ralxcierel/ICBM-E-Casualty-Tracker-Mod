@@ -92,6 +92,7 @@ def int CT_UnitsLost = 0      // total of the unit counters
 def int CT_BuildingsLost = 0  // total of the building counters
 def int CT_P10Launches = 0    // TEMPORARY probe P10: Launched NUKE events
 def int CT_P10Heads = 0       // TEMPORARY probe P10: of those, one of the 6 MIRV warhead names
+def int CT_P10Emp = 0         // TEMPORARY probe P10 (step 3.1b): Launched EMP events
 def string CT_P10Name1 = ""   // TEMPORARY probe P10: newest missile name seen
 def string CT_P10Name2 = ""   // TEMPORARY probe P10: second newest
 def string CT_P10Name3 = ""   // TEMPORARY probe P10: third newest
