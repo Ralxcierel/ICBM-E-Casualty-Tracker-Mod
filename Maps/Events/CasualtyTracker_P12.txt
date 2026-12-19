@@ -1,0 +1,195 @@
+// CasualtyTracker: TEMPORARY Phase 5 probe P12 (PHASE5_PLAN.md step 5.1, 2026-12-18).
+// Docs: icbm-mod.com ch15 (language), ch16 (events), ch17 (functions). [GAME] = shipped file.
+// Questions (PHASE5_PLAN.md section 4, "What P12 answers"):
+//   - A21: do War_Started FOR ME, Ceasefire FOR ME, GET_RELATIONS, SURRENDERED, FACTION_ACTIVE
+//     and one-argument ENEMIES(SelfID) parse? Do the two events fire, and for whom?
+//   - D23: inside the War_Started / Ceasefire handler, have the relations ALREADY changed?
+//   - A22: during a ceasefire, do ENEMIES / GET_RELATIONS still say "at war"? Compare with the
+//     save's Relations and CeaseFire rows.
+//   - A23 / Q11: does a surrender end the surrendered faction's wars, fire Ceasefire, and does
+//     its script keep running (its Minutes counter keeps rising)?
+//   - Q8: does an expired ceasefire bring the war back, and does War_Started fire again?
+//   - Do the three ways of reading "at war" agree?
+//
+// HOW TO READ IT: each faction's CT_P12 globals in SAVES/<slot>/world.txt. A zero int isn't
+// written to the save, so a missing line = 0.
+//
+// DIGIT MASKS: an int whose decimal digit i (counted from the RIGHT, starting at 0) belongs to
+// faction ID i (0 = North America, map Player order; probe P3). Leading zeros vanish, so pad
+// on the left to 10 digits. Example: 10 = digit 1 set = at war with Central America (ID 1).
+// The relation masks hold GET_RELATIONS + 1 per digit (1 war, 2 neutral, 3 allies, 4 permanent
+// allies), split in two ints so they fit a 32-bit int: RelLo = IDs 0-4, RelHi = IDs 5-9.
+//
+// Counted by events, as they happen (the mask is the ENEMIES digit mask read INSIDE the handler):
+//   CT_P12WarEv / WarTick / WarMask         War_Started FOR ME: count, CURRENT_TICK of the last,
+//                                           enemies at that moment
+//   CT_P12CeaseEv / CeaseTick / CeaseMask   Ceasefire FOR ME: the same
+//   CT_P12SurrEv / SurrTick / SurrMask      Surrendered ME: the same (one-shot, the shipped form:
+//                                           a faction surrenders once)
+//   CT_P12GameFin                           1 once Game_Finished has fired
+// Sampled once a game minute (and once at game start):
+//   CT_P12Minutes      samples taken; keeps rising while the script runs (Q11, reload)
+//   CT_P12Tick         CURRENT_TICK at the last sample (MINUTES(1) = 3600 ticks)
+//   CT_P12EnCount      factions i with ENEMIES(SelfID, i)            (shipped form)
+//   CT_P12EnMask       the same as a digit mask
+//   CT_P12RelCount     factions i with GET_RELATIONS(SelfID, i)==0  (docs)
+//   CT_P12RelLo/RelHi  GET_RELATIONS + 1 per digit, as above
+//   CT_P12SetSize      SIZE_OF(GET_ENEMIES(SelfID))                  (shipped form)
+//   CT_P12Bitscale     ENEMIES(SelfID), one argument: a bitscale, bit i = at war with i (docs)
+//   CT_P12SelfSurr     SURRENDERED(SelfID)
+//   CT_P12SurrAll      digit mask of SURRENDERED(i)
+//   CT_P12ActiveAll    digit mask of FACTION_ACTIVE(i)
+// Expected before any war: Minutes = 1 + whole game minutes played (the sample at game start counts
+// 1), Tick about (Minutes - 1) * 3600, every count 0, RelLo 22222 and RelHi 22222 (all neutral;
+// the faction's own digit may differ), Bitscale 0, ActiveAll 1111111111 in a full game,
+// otherwise a 1 only in the digits of the factions in the game (11 for NA + CA only).
+// Inactive factions' digits in RelLo/RelHi/EnMask may also differ: nothing documents their relations.
+// One-argument FACTION_ACTIVE is 0 for a surrendered faction (ch17), so a surrender clears its
+// ActiveAll digit, also in its own sample. That is not the script stopping: check Minutes (Q11).
+// With war between NA (0) and CA (1): NA EnMask 10, Bitscale 2, RelLo 22212; CA EnMask 1,
+// Bitscale 1, RelLo 22221. EnCount = RelCount = SetSize = 1 for both.
+// Delete this file, its USE line, the CT_P12 globals and the CT_P12Setup() call in the faction
+// files after the test (step 5.2).
+//
+// ORDER MATTERS: each block is defined above the lines that call it (ch15).
+//
+// Shipped forms used below:
+//   if (ENEMIES(SelfID, i)): Scenario/LIB/Invasion_ext.txt:247
+//   def set X = GET_ENEMIES(id): Scenario/LIB/Invasion.txt:347; SIZE_OF(set): Invasion.txt:119
+//   ON SURRENDERED ME: Scenario/Main/Main-10/EVENTS/Chinese Aligned Nations.txt:20
+//   ON Game_Finished: Scenario/Main/Main-11/EVENTS/United States.txt:140
+//   CURRENT_TICK: Main-11/EVENTS/United States.txt:104
+//   while (...): Scenario/LIB/Invasion.txt:125; ++ on a local int: Invasion.txt:127
+//   * in an int expression: Main-10/EVENTS/Common African.txt:98; (group) * int:
+//     Main-3/EVENTS/Communist Forces.txt:27
+//   else: Scenario/LIB/Common.txt:11-13
+//   on each tick +MINUTES(1): CT_Skeleton (Maps/Events/CasualtyTracker.txt), in-game since Phase 1
+//   one-argument ALLIES(SelfID) (the pattern ENEMIES(SelfID) follows): Invasion.txt:383
+// Docs only (ASSUMPTION A21): War_Started FOR ME and Ceasefire FOR ME (ch16; War_Started with ME
+//   is shipped only as BETWEEN ME AND "x", Main-7/EVENTS/US Coalition.txt:74), GET_RELATIONS,
+//   SURRENDERED, FACTION_ACTIVE and one-argument ENEMIES (ch17).
+// A docs-only form that doesn't parse stops the map loading: report the error text if so.
+
+// Digit mask of the factions this one is at war with, by the shipped two-argument ENEMIES.
+// P stops at 10^9 (i<9), so it never overflows a 32-bit int; the same in the two blocks below.
+BLOCK int CT_P12EnemyDigits()
+  def int i = 0
+  def int P = 1
+  def int M = 0
+  while (i<10)
+    if (ENEMIES(SelfID, i))
+      M = M + P
+    end
+    if (i<9)
+      P = P * 10
+    end
+    i++
+  end
+  return M
+END
+
+// Digit mask of SURRENDERED(i).
+BLOCK int CT_P12SurrDigits()
+  def int i = 0
+  def int P = 1
+  def int M = 0
+  while (i<10)
+    if (SURRENDERED(i))
+      M = M + P
+    end
+    if (i<9)
+      P = P * 10
+    end
+    i++
+  end
+  return M
+END
+
+// Digit mask of FACTION_ACTIVE(i).
+BLOCK int CT_P12ActiveDigits()
+  def int i = 0
+  def int P = 1
+  def int M = 0
+  while (i<10)
+    if (FACTION_ACTIVE(i))
+      M = M + P
+    end
+    if (i<9)
+      P = P * 10
+    end
+    i++
+  end
+  return M
+END
+
+// Once a game minute, for every faction. Overwrites every sampled global; only Minutes accumulates.
+BLOCK CT_P12Sample()
+  def int i = 0
+  def int P = 1
+  def int R = 0
+  def set EnemySet = GET_ENEMIES(SelfID)
+  CT_P12Minutes++
+  CT_P12Tick = CURRENT_TICK
+  CT_P12EnCount = 0
+  CT_P12RelCount = 0
+  CT_P12RelLo = 0
+  CT_P12RelHi = 0
+  while (i<10)
+    if (ENEMIES(SelfID, i))
+      CT_P12EnCount++
+    end
+    R = GET_RELATIONS(SelfID, i)
+    if (R==0)
+      CT_P12RelCount++
+    end
+    if (i<5)
+      CT_P12RelLo = CT_P12RelLo + (R + 1) * P
+    else
+      CT_P12RelHi = CT_P12RelHi + (R + 1) * P
+    end
+    P = P * 10
+    if (i==4)
+      P = 1
+    end
+    i++
+  end
+  CT_P12EnMask = CT_P12EnemyDigits()
+  CT_P12SetSize = SIZE_OF(EnemySet)
+  CT_P12Bitscale = ENEMIES(SelfID)
+  CT_P12SelfSurr = SURRENDERED(SelfID)
+  CT_P12SurrAll = CT_P12SurrDigits()
+  CT_P12ActiveAll = CT_P12ActiveDigits()
+END
+
+BLOCK CT_P12War()
+  CT_P12WarEv++
+  CT_P12WarTick = CURRENT_TICK
+  CT_P12WarMask = CT_P12EnemyDigits()
+END
+
+BLOCK CT_P12Cease()
+  CT_P12CeaseEv++
+  CT_P12CeaseTick = CURRENT_TICK
+  CT_P12CeaseMask = CT_P12EnemyDigits()
+END
+
+BLOCK CT_P12Surr()
+  CT_P12SurrEv++
+  CT_P12SurrTick = CURRENT_TICK
+  CT_P12SurrMask = CT_P12EnemyDigits()
+END
+
+BLOCK CT_P12Fin()
+  CT_P12GameFin = 1
+END
+
+// Called last in FOR BOTH (probe P7: triggers live in the last section). Takes one sample at
+// game start, then registers the timer and the four event triggers.
+BLOCK CT_P12Setup()
+  CT_P12Sample()
+  on each tick +MINUTES(1) CT_P12Sample()
+  on each War_Started FOR ME CT_P12War()
+  on each Ceasefire FOR ME CT_P12Cease()
+  on Surrendered ME CT_P12Surr()
+  on Game_Finished CT_P12Fin()
+END

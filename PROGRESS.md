@@ -1,6 +1,18 @@
 # PROGRESS
 
 ## Current phase
+**Phase 5, step 5.1 (probe P12) BUILT and reviewed, awaiting the developer's in-game test.** The Phase 5 plan (`PHASE5_PLAN.md`) was approved as written on 2026-12-18: D20 (revisited), D23-D26 and Q8-Q10 are in CLAUDE.md. It went through 3 independent plan reviews; round 3's fixes were not re-reviewed (cap).
+- **Step 5.1 (P12, TEMPORARY):**
+  - New file `Maps/Events/CasualtyTracker_P12.txt`. Its header is the reading guide: digit masks, expected values and citations.
+  - All 10 faction files gain 22 TEMPORARY `CT_P12*` ints, a USE line after CasualtyTracker.txt, and `CT_P12Setup()` last in FOR BOTH. The files stay byte-identical and CRLF.
+  - **Event counters:** War_Started FOR ME, Ceasefire FOR ME and Surrendered ME (one-shot, the shipped form). Each records its count, the tick of the last, and the enemy digit mask read inside the handler. A Game_Finished flag is set once.
+  - **Every minute:** the minute counter, the tick, the enemy count three ways (two-argument ENEMIES, GET_RELATIONS==0, SIZE_OF(GET_ENEMIES)), the enemy digit mask, the relation digits (RelLo/RelHi), the one-argument ENEMIES bitscale, SURRENDERED(SelfID), and the SURRENDERED and FACTION_ACTIVE digit masks.
+  - **Docs-only forms (A21):** War_Started FOR ME, Ceasefire FOR ME, GET_RELATIONS, SURRENDERED, FACTION_ACTIVE and one-argument ENEMIES. If one doesn't parse, the map won't load.
+  - **Review:** self-review plus 2 independent rounds.
+    - Round 1: no load-stoppers. The power-of-ten multiplier no longer overflows on the last loop pass, and the expected Minutes and ActiveAll values were corrected.
+    - Round 2: nothing material. Applied, not re-reviewed: `on Surrendered ME` without `each` (now the exact shipped form), 2 citations, notes on inactive factions' digits, and FACTION_ACTIVE clearing on surrender. The plan's 5.1 checklist also got a ceasefire-length note.
+  - **Test asked for:** PHASE5_PLAN.md section 5, 5.1.
+
 **Phase 4 SIGNED OFF by the developer (2026-12-18). Steps 4.1 (probe P11), 4.2 (population lost) and 4.3 (cities lost) are built, reviewed, tested and committed; 4.4 is skipped (D20 = A). No Phase 5 work has started. Step 4.2 (population lost) PASSED and was committed in c446555. Step 4.1 (probe P11) was tested and committed in a1e60ca.** Phase 3 was signed off on 2026-12-18. The Phase 4 plan (`PHASE4_PLAN.md`) was approved as written, with D18-D22 and Q7 (CLAUDE.md).
 - **4.3 test (new Conquest game, NA vs Central America only: the other 8 factions were inactive, `Active false`):**
   - **Saves:** SAVE1 "start", AUTO1 (10:00), SAVE2 "whitehorse destroyed", SAVE3 "yellowknife destroyed", AUTO2 (20:00), SAVE4 "ciudad captured", DATA.
@@ -325,5 +337,6 @@ Review history:
 
 ## Next step
 Next session: read this file first. Then
-1. On the developer's go-ahead (phase gate): write the Phase 5 plan (conflict scope: start/stop/reset per conflict, end-of-war summary; CLAUDE.md phase table). Open item to carry: A20 (surrender/annexation), to check in a long game.
-2. The Phase 5 plan It must take the goal of seeing own AND enemy losses into account (see Open items).
+1. Get the developer's P12 test results (saves). Read the CT_P12 values and the Relations/CeaseFire rows from world.txt, and answer A21, A22, A23, Q8 and Q11 (PHASE5_PLAN.md section 4). If a surrender happened, also check A20 (`CT_OrigCities`, `OriginalOwner` lines).
+2. If A22 fails (a ceasefire still reads as war), raise the ceasefire-mask fallback as a new [DECISION] before step 5.2.
+3. On the developer's go-ahead: step 5.2 (remove P12; conflict state).

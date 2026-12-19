@@ -201,9 +201,33 @@ def int CT_W_500kt_Salt_ALBM = 0
 def int CT_W_Other = 0        // any launched NUKE/EMP type not listed (e.g. another mod's)
 def string CT_LastOtherWarhead = "" // TEMPORARY debug: last launched type counted as Other
 def int CT_OrigCities = 0     // original cities at game start, set once from FOR BOTH (Phase 4, D21)
+// TEMPORARY probe P12 (PHASE5_PLAN.md step 5.1); reading guide in Maps/Events/CasualtyTracker_P12.txt.
+def int CT_P12Minutes = 0
+def int CT_P12Tick = 0
+def int CT_P12EnCount = 0
+def int CT_P12EnMask = 0
+def int CT_P12RelCount = 0
+def int CT_P12RelLo = 0
+def int CT_P12RelHi = 0
+def int CT_P12SetSize = 0
+def int CT_P12Bitscale = 0
+def int CT_P12SelfSurr = 0
+def int CT_P12SurrAll = 0
+def int CT_P12ActiveAll = 0
+def int CT_P12WarEv = 0
+def int CT_P12WarTick = 0
+def int CT_P12WarMask = 0
+def int CT_P12CeaseEv = 0
+def int CT_P12CeaseTick = 0
+def int CT_P12CeaseMask = 0
+def int CT_P12SurrEv = 0
+def int CT_P12SurrTick = 0
+def int CT_P12SurrMask = 0
+def int CT_P12GameFin = 0
 
 USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"
+USE "Maps/Events/CasualtyTracker_P12.txt"
 
 FOR AI
   SetCommonAIEvents()
@@ -213,5 +237,6 @@ FOR BOTH
   CT_LossSetup()
   CT_LaunchSetup()
   CT_CitySetup()
+  CT_P12Setup()
 
 END

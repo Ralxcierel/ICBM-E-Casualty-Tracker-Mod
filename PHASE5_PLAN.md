@@ -83,7 +83,7 @@ Today every count covers the whole game, peacetime included. Each faction counts
       - If P12 shows they stay at war, the fallback is: `on each Ceasefire FOR ME` records the enemies at that moment in a saved "ceasefire mask" (`CT_CeaseMask`). `CT_AtWarWith(i)` treats i as not at war while its bit is set. `War_Started FOR ME` clears the bits of anyone at war again.
       - That fallback is incomplete on its own. Ch16 says only one `War_Started` is thrown per war. If a ceasefire runs out and the war resumes with no new `War_Started`, the bit would never clear.
       - So it would also need a way to detect the expiry. The script can't read the slider length, so P12's results must show one. The fallback becomes a new [DECISION], raised with the P12 results and tied to Q8.
-    - **[ASSUMPTION A23]** A surrendered faction no longer counts as an enemy. The plan adds `SURRENDERED(i)==0` (docs-only) to the rule, so beating your only enemy ends your conflict even if the relation stays at war. P12 shows whether it is needed.
+    - **[ASSUMPTION A23]** A surrendered faction no longer counts as an enemy. The plan adds `SURRENDERED(i)==0` (docs-only) to the rule, so beating your only enemy ends your conflict even if the relation stays at war. P12 shows whether it is needed. Ch17 says one-argument `FACTION_ACTIVE` is already 0 for a surrendered faction, which would make the `SURRENDERED(i)` check redundant. Step 5.2 drops it if P12 confirms that.
 
 **[DECISION D23] How the start and end are detected.**
 
@@ -251,7 +251,7 @@ If one fails, the map won't load at all (ch15). P12 tests each once, and if load
 2. Declare war on a neighbour, then save.
 3. If possible, get a second faction at war with you (or declare it yourself), then save.
 4. Agree a ceasefire with one enemy, **with the length slider at its minimum** (about 10 game minutes), then save right after.
-5. Save again once that ceasefire has run out.
+5. Save again once that ceasefire has run out. The minimum may not be exactly 10 minutes: the DATA save shows `CeasefireTimeout 36000`, but `DEMO/world.txt:7715` has 10800. Note the length the slider shows, or save every few minutes after the ceasefire.
 6. If any faction surrenders, save right after it, then once more a few minutes later (Q11; also checks A20).
 
 I read the values and the `Relations` / `CeaseFire` rows from the saves.
