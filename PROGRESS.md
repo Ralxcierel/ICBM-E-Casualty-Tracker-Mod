@@ -1,13 +1,3 @@
-**Phase 5: step 5.3a (reset and gate) BUILT, REVIEWED and COMMITTED (0d3bbeb, 2026-12-19), AWAITING the developer's in-game test (PHASE5_PLAN.md section 5, 5.3a). Do not start 5.3b until the developer reports the results and gives the go-ahead. The developer gave the go-ahead for 5.3a on 2026-12-19; A30 and the step 5.2 reload question were left unanswered and are still open.**
-- **Step 5.3a (D24 A):**
-  - New generated block `CT_ResetCounts()` zeroes the 71 `CT_L_*` + `CT_L_Other`, the 107 `CT_W_*` + `CT_W_Other`, `CT_UnitsLost`, `CT_BuildingsLost` and `CT_WarheadsLaunched`, and sets `CT_LastOther` / `CT_LastOtherWarhead` to "". `CT_CitiesLost`, `CT_OrigCities` and the conflict state are not touched.
-  - `CT_CheckWar()` calls it in the conflict-start branch, after `CT_ConflictNo++`.
-  - `CT_CountLoss` and `CT_CountLaunch` are wrapped in `if (CT_InConflict==1)`. The EMP handler goes through `CT_CountLaunch`. In peace the counters hold the last war's totals.
-  - No new globals and no new triggers. Cities and population still show whole-game values (step 5.3b).
-  - Known: a loss in the up-to-a-minute between a ceasefire and the timer seeing it still counts (D23 amended).
-  - **Review:** self-review plus 1 independent round, with no bugs. The names were checked by script against the faction file (180 match, none missing). Its fixes were applied and not re-reviewed (checklist and comments only): step 4 waits more than a minute after "at peace" (A30), a new step 5 checks that a war's first strike is counted, and 2 citation nits.
-  - **Test asked for:** PHASE5_PLAN.md section 5, 5.3a (steps 1-5).
-
 # PROGRESS
 
 ## Current phase
@@ -50,10 +40,7 @@
   - **Review:** self-review plus 1 independent round, with no bugs. The names were checked by script against the faction file (180 match, none missing). Its fixes were applied and not re-reviewed (checklist and comments only): step 4 waits more than a minute after "at peace" (A30), a new step 5 checks that a war's first strike is counted, and 2 citation nits.
   - **Test asked for:** PHASE5_PLAN.md section 5, 5.3a (steps 1-5).
 
-# PROGRESS
-
-## Current phase
-**Phase 5: step 5.2 (conflict state) TESTED and PASSED (2026-12-19). Awaiting the developer's go-ahead for step 5.3a, plus a decision on A30 (see Next step). One open point: whether war 2 was played from a reloaded save (test step 2).**
+**Step 5.2 (conflict state) TESTED and PASSED (2026-12-19).** A30 and the reload question were settled in the 5.3a round.
 - **5.2 test (new Conquest game as North America; 7 active factions, 3 inactive). Read from world.txt with a throwaway script:**
   - **Saves:** SAVE1 (Time 0), SAVE2 (35713), AUTO1 (36013), SAVE3 (53097), AUTO2 (72017), SAVE4 (89220), SAVE5 (91715), DATA (94167). The developer reports that loading the saves works.
   - **Step 0 PASS:** the 3 inactive factions save `FOR BOTH` / `EXECUTE "CT_FactionStart" ` / blank, the D27 shape, and the saves load.
