@@ -1,7 +1,17 @@
 # PROGRESS
 
 ## Current phase
-**Phase 5: step 5.2 (conflict state) BUILT, REVIEWED and COMMITTED (d0dad09, 2026-12-18), AWAITING the developer's in-game test (checklist: PHASE5_PLAN.md section 5, 5.2). Do not start 5.3a until the developer reports the 5.2 results and gives the go-ahead.**
+**Phase 5: step 5.2 (conflict state) TESTED and PASSED (2026-12-19). Awaiting the developer's go-ahead for step 5.3a, plus a decision on A30 (see Next step). One open point: whether war 2 was played from a reloaded save (test step 2).**
+- **5.2 test (new Conquest game as North America; 7 active factions, 3 inactive). Read from world.txt with a throwaway script:**
+  - **Saves:** SAVE1 (Time 0), SAVE2 (35713), AUTO1 (36013), SAVE3 (53097), AUTO2 (72017), SAVE4 (89220), SAVE5 (91715), DATA (94167). The developer reports that loading the saves works.
+  - **Step 0 PASS:** the 3 inactive factions save `FOR BOTH` / `EXECUTE "CT_FactionStart" ` / blank, the D27 shape, and the saves load.
+  - **War 1 (NA vs Central America), step 1 PASS:** both factions have `CT_ConflictStart` 36666. That is not a minute tick (36001, 39601), so `War_Started FOR ME` started the conflict at once, on both sides. No other faction's state changed.
+  - **Popup:** "war 1, 3 min" (screenshot at 14:44; popup from about 14:01, (50401-36666)/3600 = 3). PASS.
+  - **Ceasefire, step 2 PASS:** SAVE3 (53097) has relations already neutral, a CeaseFire expiry of 89097 (= 53097 + 36000), and `CT_InConflict` still 1. The conflict ended at `CT_ConflictEnd` 54001, the next minute tick, in both factions (about 15 s later; D23 amended works as designed).
+  - **War 2 (NA vs Europe), step 3 PASS:** NA `CT_ConflictNo` 2 and `CT_ConflictStart` 89221, again not a minute tick, so War_Started fired. Europe's first conflict started at 89221. The popup showed "war 2, 1 min". There was more than a minute of peace (54001 to 89221), so A30 was not exercised.
+  - **Not confirmed:** whether play after a reload reached war 2. SAVE4 (89220) is one tick before it. If the developer loaded a save and then declared war on Europe, the War_Started trigger survived a reload.
+  - **Side observation:** Central America and South America have a CeaseFire entry of 144193 = 54193 + 90000 (PeaceTreatyTimeout): an AI peace treaty, not a war. Neither one's conflict state moved, which is correct.
+- **Step 5.2 (BUILT, REVIEWED and COMMITTED in d0dad09, 2026-12-18):**
 - **PHASE5_PLAN.md updated first** for the D23 amendment and the P12 results: no Ceasefire trigger (start by `War_Started FOR ME`, end by the minute timer); A22 true, so the ceasefire mask (`CT_CeaseMask`) is dropped; Q8 decided and P12's result noted; A23 and Q11 still open (no surrender seen).
 - **Step 5.2:**
   - **P12 removed:** `Maps/Events/CasualtyTracker_P12.txt` deleted; its USE line, its 22 `CT_P12*` globals and `CT_P12Start()` are gone. FOR BOTH holds the single `CT_FactionStart()` call again (D27). The 10 faction files are byte-identical (md5 c42b17f0...) and CRLF.
@@ -402,7 +412,7 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-1. **Wait for the developer's 5.2 test results** (PHASE5_PLAN.md section 5, 5.2). Read `CT_InConflict`, `CT_ConflictNo`, `CT_ConflictStart` and `CT_ConflictEnd` from each faction block in `SAVES/<slot>/world.txt` (a 0 int isn't written). Check whether the conflict started at the War_Started tick or only at the next minute.
-2. **Raise [ASSUMPTION A30] as a [DECISION]** with the results: accept the same-minute merge, or add saved per-enemy state (e.g. the pair flags planned for 5.4b, brought forward) so a new war after a ceasefire is a new conflict.
+1. **Raise [ASSUMPTION A30] as a [DECISION]:** accept the same-minute merge (a ceasefire and a new war within one minute count as one conflict), or add saved per-enemy state (e.g. the pair flags planned for 5.4b, brought forward) so a new war after a ceasefire is always a new conflict.
+2. Confirm with the developer whether war 2 was played from a reloaded save (5.2 test step 2).
 3. After the developer's go-ahead: **step 5.3a** (reset and gate, D24; PHASE5_PLAN.md 3.2 and section 4).
 4. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
