@@ -1,7 +1,22 @@
 # PROGRESS
 
 ## Current phase
-**Phase 5: step 5.1 (probe P12) TESTED and DONE (2026-12-18). D27 (single-section layout) PASSED: the developer loaded a save from the 3-faction game with no error. The D23 amendment is approved (CLAUDE.md): start by `War_Started FOR ME`, end by the 1-minute timer. Step 5.2 has NOT started, and P12 is still installed.** The Phase 5 plan (`PHASE5_PLAN.md`) was approved as written on 2026-12-18: D20 (revisited), D23-D26 and Q8-Q10 are in CLAUDE.md. It went through 3 independent plan reviews; round 3's fixes were not re-reviewed (cap).
+**Phase 5: step 5.2 (conflict state) BUILT, REVIEWED and COMMITTED (d0dad09, 2026-12-18), AWAITING the developer's in-game test (checklist: PHASE5_PLAN.md section 5, 5.2). Do not start 5.3a until the developer reports the 5.2 results and gives the go-ahead.**
+- **PHASE5_PLAN.md updated first** for the D23 amendment and the P12 results: no Ceasefire trigger (start by `War_Started FOR ME`, end by the minute timer); A22 true, so the ceasefire mask (`CT_CeaseMask`) is dropped; Q8 decided and P12's result noted; A23 and Q11 still open (no surrender seen).
+- **Step 5.2:**
+  - **P12 removed:** `Maps/Events/CasualtyTracker_P12.txt` deleted; its USE line, its 22 `CT_P12*` globals and `CT_P12Start()` are gone. FOR BOTH holds the single `CT_FactionStart()` call again (D27). The 10 faction files are byte-identical (md5 c42b17f0...) and CRLF.
+  - **New saved ints** (faction files): `CT_InConflict`, `CT_ConflictNo`, `CT_ConflictStart`, `CT_ConflictEnd`.
+  - **`Maps/Events/CasualtyTracker.txt`:**
+    - `BLOCK int CT_AtWarWith(int i)`: i != SelfID, `ENEMIES(SelfID, i)`, `FACTION_ACTIVE(i)`, `SURRENDERED(i)==0`, `SURRENDERED(SelfID)==0` (nested IFs). The `SURRENDERED(i)` check stays because A23 is untested.
+    - `CT_CheckWar()`: counts IDs 0-9; starts a conflict (InConflict 1, ConflictNo++, ConflictStart = CURRENT_TICK, ConflictEnd 0) or ends it (InConflict 0, ConflictEnd = CURRENT_TICK). Changes nothing while the state is unchanged.
+    - `CT_WarSetup()`: one `CT_CheckWar()` at game start, then `on each War_Started FOR ME CT_CheckWar()`. Called last in `CT_FactionStart()`, after `CT_CitySetup()`.
+    - `CT_Heartbeat` calls `CT_CheckWar()` first (every faction), then the city recount, then the popup.
+    - The popup starts with "war N, M min; " (whole minutes since the start) or "at peace; ". No reset or gate (5.3a).
+  - **[ASSUMPTION A30] Known limit (review round 1):** a ceasefire followed by a new war within the same minute merges into the old conflict, because the end is seen only by the minute timer. A real fix needs saved per-enemy state, so it would be a new **[DECISION]**: raise it with the developer together with the 5.2 results. Test step 3 waits more than a minute after "at peace".
+  - **Review:** self-review, then 2 independent rounds. Round 1: no bugs; the A30 edge case, plus 2 citation nits (applied). Round 2: nothing material; 3 plan-text nits (D23 table cell, ENEMIES form, a reload expectation in test step 2) applied, not re-reviewed (docs only).
+  - **Test asked for:** PHASE5_PLAN.md section 5, 5.2 (steps 0-3; step 0 reloads a save from a game with inactive factions).
+
+**Step 5.1 (probe P12) TESTED and DONE (2026-12-18). D27 (single-section layout) PASSED.** The Phase 5 plan (`PHASE5_PLAN.md`) was approved as written on 2026-12-18: D20 (revisited), D23-D26 and Q8-Q10 are in CLAUDE.md. It went through 3 independent plan reviews; round 3's fixes were not re-reviewed (cap).
 - **Step 5.1 (P12, TEMPORARY):**
   - New file `Maps/Events/CasualtyTracker_P12.txt`. Its header is the reading guide: digit masks, expected values and citations.
   - All 10 faction files gain 22 TEMPORARY `CT_P12*` ints, a USE line after CasualtyTracker.txt, and `CT_P12Setup()` last in FOR BOTH. The files stay byte-identical and CRLF.
@@ -387,19 +402,7 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-Next session: read this file first, then CLAUDE.md (D23 amended, D27) and PHASE5_PLAN.md. Then:
-1. **Step 5.2 (the developer gave the go-ahead on 2026-12-18): remove P12 and build the conflict state.**
-   - Remove `Maps/Events/CasualtyTracker_P12.txt`, its USE line, the 22 `CT_P12*` globals and `CT_P12Start()`. Put `CT_FactionStart()` back as the faction files' single FOR BOTH call (D27). Keep the 10 files byte-identical and CRLF.
-   - Add `CT_AtWarWith(i)`, with these rules:
-     - i != SelfID
-     - `ENEMIES(SelfID, i)`
-     - `FACTION_ACTIVE(i)`, which ch17 says is already 0 for a surrendered faction, so the `SURRENDERED(i)` check may be redundant; a surrender is still untested
-     - and `SURRENDERED(SelfID)==0` ends one's own conflict
-   - Add `CT_CheckWar()` and the conflict globals (`CT_InConflict`, `CT_ConflictNo`, `CT_ConflictStart`, `CT_ConflictEnd`).
-   - Add the trigger `on each War_Started FOR ME CT_CheckWar()`, plus `CT_CheckWar()` from the minute timer (D23 amended; NO Ceasefire trigger).
-   - The popup gains "war N, M min" or "at peace".
-   - Setups go inside `CT_FactionStart()`, never as a second FOR BOTH line (D27, Rule 2).
-   - No reset or gate yet (that's 5.3a).
-2. Update PHASE5_PLAN.md first for the D23 amendment and A22 = true: drop the Ceasefire trigger and the ceasefire-mask fallback from sections 3.1, 4 and 6.
-3. Self-review plus the independent review loop, then the 5.2 test checklist (PHASE5_PLAN.md section 5). Also check that a save with inactive factions still loads.
+1. **Wait for the developer's 5.2 test results** (PHASE5_PLAN.md section 5, 5.2). Read `CT_InConflict`, `CT_ConflictNo`, `CT_ConflictStart` and `CT_ConflictEnd` from each faction block in `SAVES/<slot>/world.txt` (a 0 int isn't written). Check whether the conflict started at the War_Started tick or only at the next minute.
+2. **Raise [ASSUMPTION A30] as a [DECISION]** with the results: accept the same-minute merge, or add saved per-enemy state (e.g. the pair flags planned for 5.4b, brought forward) so a new war after a ceasefire is a new conflict.
+3. After the developer's go-ahead: **step 5.3a** (reset and gate, D24; PHASE5_PLAN.md 3.2 and section 4).
 4. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
