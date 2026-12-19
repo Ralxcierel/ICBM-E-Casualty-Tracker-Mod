@@ -200,29 +200,9 @@ def int CT_W_500kt_Cobalt_ALBM = 0
 def int CT_W_500kt_Salt_ALBM = 0
 def int CT_W_Other = 0        // any launched NUKE/EMP type not listed (e.g. another mod's)
 def string CT_LastOtherWarhead = "" // TEMPORARY debug: last launched type counted as Other
-def int CT_P11Samples = 0 // TEMPORARY probe P11: samples taken (start + 1 a minute)
-def int CT_P11OrigPop = 0 // TEMPORARY probe P11: STAT ORIGINAL_POPULATION
-def int CT_P11InitOrigPop = 0 // TEMPORARY probe P11: STAT INITIAL_ORIGINAL_POPULATION
-def int CT_P11Pop = 0 // TEMPORARY probe P11: STAT POPULATION
-def int CT_P11StartCities = 0 // TEMPORARY probe P11: original cities at game start
-def int CT_P11Cities = 0 // TEMPORARY probe P11: original cities now (SELECT + ForEach)
-def int CT_P11CitiesSel = 0 // TEMPORARY probe P11: original cities now (in-SELECT filter)
-def int CT_P11AllCities = 0 // TEMPORARY probe P11: cities of every owner
-def int CT_P11Below50 = 0 // TEMPORARY probe P11: original cities under 50%
-def int CT_P11Below25 = 0 // TEMPORARY probe P11: original cities under 25%
-def int CT_P11Below10 = 0 // TEMPORARY probe P11: original cities under 10%
-def int CT_P11Below1 = 0 // TEMPORARY probe P11: original cities under 1%
-def int CT_P11LowPct = 100 // TEMPORARY probe P11: lowest POPULATION_PERCENT, truncated
-def int CT_P11OrigPopSum = 0 // TEMPORARY probe P11: sum of ORIGINAL_POPULATION(city)
-def int CT_P11PopSum = 0 // TEMPORARY probe P11: sum of POPULATION(city)
-def int CT_P11Captured = 0 // TEMPORARY probe P11: original cities someone else owns
-def int CT_P11RegDestroyed = 0 // TEMPORARY probe P11: Region_Destroyed ANY OF ME events
-def int CT_P11Killed = 0 // TEMPORARY probe P11: sum of Casualties KILLED
-def int CT_P11KilledBy = 0 // TEMPORARY probe P11: same, ATTACKER "North America" only
 
 USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"
-USE "Maps/Events/CasualtyTracker_P11.txt" // TEMPORARY, probe P11
 
 FOR AI
   SetCommonAIEvents()
@@ -231,6 +211,5 @@ FOR BOTH
   CT_Skeleton()
   CT_LossSetup()
   CT_LaunchSetup()
-  CT_P11Setup() // TEMPORARY, probe P11
 
 END

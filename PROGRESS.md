@@ -1,7 +1,27 @@
 # PROGRESS
 
 ## Current phase
-**Phase 4, step 4.1: probe P11 (TEMPORARY) BUILT, reviewed and TESTED (results below). Uncommitted. Step 4.2 awaits the developer's go-ahead.** Phase 3 was signed off on 2026-12-18. The Phase 4 plan (`PHASE4_PLAN.md`) was approved as written, with D18-D22 and Q7 (CLAUDE.md).
+**Phase 4, step 4.2 (population lost) BUILT, reviewed and TESTED: PASS (results below), uncommitted. Step 4.1 (probe P11) was tested and committed in a1e60ca.** Phase 3 was signed off on 2026-12-18. The Phase 4 plan (`PHASE4_PLAN.md`) was approved as written, with D18-D22 and Q7 (CLAUDE.md).
+- **4.2 test (new Conquest game as North America):**
+  - **Saves:** SAVE1 "ready", AUTO2 (20:00), AUTO3 (30:00), AUTO1 (40:00), SAVE2 "texas lost", SAVE3 "texas nuked + some other nukes", DATA (exit autosave).
+  - **Popup** (screenshot, game time about 47:49): "...; population lost 47768413; warheads launched 14, other warheads 0, 50M nuke_heavy 14". It loads, renders, and sits in the right place.
+  - **Exact check against world.txt (SAVE3):**
+    - NA's original cities with losses come to 48,695,425 in all. That includes the 4 Texas cities captured by Central America (OriginalOwner 0) and then nuked: San Antonio, Oklahoma City, Dallas and Houston, 11,474,026 together.
+    - Leave out the 4 West Coast cities hit around the screenshot (Los Angeles 792,483, San Francisco 47,152, Seattle 52,645, Phoenix 34,732; 927,012 together) and the rest is **47,768,413, exactly the popup value**. The popup samples once a minute, so it most likely predates those hits (the "Los Angeles hit" log line shows behind it). Inferred, not confirmed by the developer.
+  - **Sub-case 6 PASS:** deaths in captured Texas still count for NA, the original owner. Without them the popup could be at most 36,294,387.
+  - **Not reported:** the comparison with the game's own population figure (checklist step 3). The save check is exact, so it covers it.
+- **Step 4.2:**
+  - **P11 removed:** its file was deleted, and the 10 faction files are byte-identical to db65484 again (CRLF; `git diff db65484 -- Maps/EarthRRUltraV3.virtual` is empty).
+  - **`Maps/Events/CasualtyTracker.txt`:**
+    - Adds `BLOCK int CT_PopulationLost(int ID)`, the shipped GetFactionTrueCasualties formula (Scenario/LIB/Common.txt:5-7). It takes a faction ID so a later display can read enemies too.
+    - `CT_ShowLosses` appends "; population lost N" in raw people (D18), between the losses and "; warheads launched".
+    - No new globals and no new triggers, so nothing new is saved.
+  - **Review:** self-review plus 1 independent round, with no bugs. Its 2 comment nits (the D7 evidence wording and a citation for a def after statements, Main-1/EVENTS/China.txt:10) were applied and not re-reviewed (comments only).
+  - **Test asked for** (PHASE4_PLAN.md section 5, 4.2): a new Conquest game as North America.
+    1. Note the population figure.
+    2. Strike your own territory before any capture, then pause.
+    3. The popup's "population lost" should equal the drop in the game's figure, read at the same moment.
+    4. Save, so the exact value can be checked against world.txt.
 - **P11 test (new Conquest game as North America; read from world.txt; zero-valued ints are not written to saves, so a missing line = 0):**
   - **Saves:**
     - AUTO1 (9:59)
@@ -270,4 +290,4 @@ Review history:
 
 ## Next step
 Next session: read this file first. Then
-1. On the developer's go-ahead: step 4.2, which removes P11 (faction files restored, as for P10) and adds population lost (PHASE4_PLAN.md 3.1). P11 supports D18/A18 as planned.
+1. On the developer's go-ahead: step 4.3, cities lost (PHASE4_PLAN.md 3.2). P11 showed regions ARE removed, so D19 A's removed-region term (start count minus current count, one saved int `CT_OrigCities` per faction) is essential, not a corner case.

@@ -844,7 +844,27 @@ BLOCK CT_LaunchSetup()
   on each Launched EMP ->(string M) CT_CountEmpLaunch(M)
 END
 
+// ---------------------------------------------------------------------------------------------
+// Phase 4: population lost (PHASE4_PLAN.md 3.1). People killed in a faction's own starting
+// territory: the shipped GetFactionTrueCasualties formula (Scenario/LIB/Common.txt:5-7), read when
+// needed, so nothing is saved and a reload can't skip or double anything.
+// Probe P11 (2026-12-18): INITIAL_ORIGINAL_POPULATION stays constant (A18); captures leave
+// ORIGINAL_POPULATION alone (Russia lost 6 cities to capture; consistent with D7); and this
+// difference equaled the sum of Casualties KILLED to the person in all 10 factions, including
+// cities in regions destroyed and removed from the game.
+// Survivors of a removed region are not counted as killed.
+// Takes a faction ID so a later display can read other factions too (STAT takes any faction).
+// ---------------------------------------------------------------------------------------------
+BLOCK int CT_PopulationLost(int ID)
+  return STAT("INITIAL_ORIGINAL_POPULATION", ID) - STAT("ORIGINAL_POPULATION", ID)
+END
+
 // TEMPORARY Phase 2 test display (D10), hardcoded English; the real display is Phase 6.
+// Phase 4 adds population lost, in raw people (D18), between the losses and the launches.
+// Local def int from a block call with SelfID: Scenario/Main/Main-10/EVENTS/United States.txt:70
+// (def int Total = GetFactionCasualties(SelfID)); a def after other statements:
+// Scenario/Main/Main-1/EVENTS/China.txt:10. Appended as an int variable, the form that renders
+// (see below).
 // Phase 3 adds the launches after the losses (D15): the total, Other, then every missile type
 // launched at least once. "; " separates them: no "|" in message text (Phase 1 review).
 // Shows the totals, then every type with at least one loss, on one line (ch15: a string literal
@@ -1075,6 +1095,8 @@ BLOCK CT_ShowLosses()
   if (CT_L_Other>0)
     Txt = Txt + ", last other: " + CT_LastOther
   end
+  def int PopLost = CT_PopulationLost(SelfID)
+  Txt = Txt + "; population lost " + PopLost
   Txt = Txt + "; warheads launched " + CT_WarheadsLaunched
   Txt = Txt + ", other warheads " + CT_W_Other
   if (CT_W_Nuclear_Cruise_Missile>0)
