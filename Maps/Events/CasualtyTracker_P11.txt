@@ -1,0 +1,166 @@
+// CasualtyTracker: TEMPORARY Phase 4 probe P11 (PHASE4_PLAN.md step 4.1, 2026-12-18).
+// Docs: icbm-mod.com ch15 (language), ch16 (events), ch17 (SELECT, functions). [GAME] = shipped file.
+// Questions (PHASE4_PLAN.md section 4, "What P11 answers"):
+//   - D21 A: does SELECT + REGION_ORIGINAL_OWNER(REGION_ID(C)) find each faction's original cities
+//     (about 52 each, 520 in all on the default map)? Does an always-true filter select every
+//     city (A19)? Does the in-SELECT filter form give the same count?
+//   - A18: do the population STATs behave (INITIAL_ORIGINAL_POPULATION constant, even when a
+//     region is removed)? Do the city sums match them (population lives only in cities)?
+//   - D19: how low do cities go? Is any region ever removed (city total below 520)?
+//   - Region_Destroyed ANY OF ME: does it fire, and for whom?
+//   - D20: does Casualties fire, and does its ATTACKER filter narrow it?
+//   - A16: POPULATION(unit), ORIGINAL_POPULATION(unit), POPULATION_PERCENT(unit) work.
+//
+// HOW TO READ IT: each faction's CT_P11 globals in SAVES/<slot>/world.txt.
+//   Updated once a game minute (CT_P11Sample), so a save shows the state up to a minute old:
+//     CT_P11Samples       samples taken: 1 at game start, then +1 a minute. Keeps rising after
+//                         a reload if the timer survived.
+//     CT_P11OrigPop       STAT("ORIGINAL_POPULATION")          current, starting territory
+//     CT_P11InitOrigPop   STAT("INITIAL_ORIGINAL_POPULATION")  should never change (A18)
+//     CT_P11Pop           STAT("POPULATION")                   current, current territory
+//     CT_P11StartCities   original cities at game start (set once, from FOR BOTH)
+//     CT_P11Cities        original cities now (D21 A: SELECT, then the ForEach filter)
+//     CT_P11CitiesSel     the same count from the in-SELECT filter form (cross-check)
+//     CT_P11AllCities     cities of every owner; 520 on the default map, lower = regions removed
+//     CT_P11Below50/25/10/1  original cities under 50/25/10/1 % of their start population
+//     CT_P11LowPct        lowest POPULATION_PERCENT among them, truncated to an int (ch15), so
+//                         0 means under 1% (Below1 counts those); 100 if there are none
+//     CT_P11OrigPopSum    sum of ORIGINAL_POPULATION(city) over them; compare with InitOrigPop
+//                         (lower after a region removal: SELECT skips its cities)
+//     CT_P11PopSum        sum of POPULATION(city) over them; compare with OrigPop
+//     CT_P11Captured      of them, how many someone else owns now (capture flag)
+//   Counted by events, as they happen:
+//     CT_P11RegDestroyed  Region_Destroyed ANY OF ME events received
+//     CT_P11Killed        sum of KILLED over every Casualties event received
+//     CT_P11KilledBy      the same, only where ATTACKER is "North America"
+// Expected on a fresh game: per faction, Cities = StartCities = CitiesSel (about 52), and these
+// sum to 520 over the 10 factions; every faction's AllCities = 520; OrigPopSum = InitOrigPop;
+// PopSum = OrigPop; Below* 0; LowPct 100 (99 is fine: truncation); Captured 0.
+// ATTACKER reading: play as North America. Your own strikes on your cities should give NA
+// KilledBy = Killed; a faction hit by anyone else shows KilledBy < Killed. If no faction other
+// than NA has Killed > 0, the filter test is inconclusive (an ignored ATTACKER would also give
+// KilledBy = Killed): strike one enemy city as NA, and that faction should show KilledBy > 0.
+// Delete this file, its USE line, the CT_P11 globals and the CT_P11Setup() call in the faction
+// files after the test (step 4.2).
+//
+// ORDER MATTERS: each block is defined above the lines that call it (ch15).
+//
+// Shipped forms used below:
+//   def set + Select CITIES ... INTO + ForEach unit X IN set: Scenario/Main/Main-2/EVENTS/Cuba.txt:196-201
+//   REGION_ORIGINAL_OWNER(int region id): Scenario/Main/Main-10/EVENTS/United States.txt:14
+//   REGION_ID(city unit): Scenario/LIB/Invasion.txt:115-116
+//   OWNER(unit): Scenario/LIB/Invasion.txt:407
+//   POPULATION_PERCENT(city) compared with an int: Cuba.txt:9 (there with a city name)
+//   STAT("...", faction id): Scenario/LIB/Common.txt:2, 6
+//   SIZE_OF(set): Scenario/LIB/Invasion.txt:119
+//   def float: Scenario/SNARE/SNARE-1/Events/United States.txt:15
+//   ATTACKER "<faction name>": Scenario/Main/Main-2/EVENTS/Soviet Union.txt:103
+//   OF ME after ANY (on another region event): Main-2/EVENTS/Soviet Union.txt:106
+//   += on an int: Main-10/EVENTS/United States.txt:15; ++ on a global int: CT_P10 (in-game);
+//   ++ on a local int: Scenario/LIB/Invasion.txt:120, 127
+// Docs only (ASSUMPTION A16/A19): POPULATION(unit) and ORIGINAL_POPULATION(unit) (ch17),
+//   POPULATION_PERCENT on a unit variable (ch17), the always-true filter POPULATION>=0 and
+//   REGION_ORIGINAL_OWNER(REGION_ID) inside a SELECT (ch17 "SELECT": its names, POPULATION and
+//   REGION_ID among them, win inside the expression), Region_Destroyed ANY OF (ch16), Casualties
+//   ... KILLED ->(int) [ATTACKER] (ch16), float to int truncates (ch15 conversion table).
+// A docs-only form that doesn't parse stops this file loading: report the error text if so.
+
+// Counts this faction's original cities now (D21 A, steps 1-2). Used at the start and each minute.
+BLOCK int CT_P11CountOrig()
+  def set CitySet
+  def int N = 0
+  Select CITIES POPULATION>=0 INTO CitySet
+  ForEach unit C IN CitySet
+    if (REGION_ORIGINAL_OWNER(REGION_ID(C))==SelfID)
+      N++
+    end
+  end
+  return N
+END
+
+// Once a game minute, for every faction. Overwrites every sampled global (only the sample counter
+// accumulates),
+// so a reload can't double anything. Population values are counts of people: the whole map holds
+// about 1.57 billion (saves), inside a 32-bit int (A15); nothing is multiplied.
+BLOCK CT_P11Sample()
+  def set CitySet
+  def set SelSet
+  def float LowestPct = 100
+  CT_P11Samples++
+  CT_P11OrigPop = STAT("ORIGINAL_POPULATION", SelfID)
+  CT_P11InitOrigPop = STAT("INITIAL_ORIGINAL_POPULATION", SelfID)
+  CT_P11Pop = STAT("POPULATION", SelfID)
+  CT_P11Cities = 0
+  CT_P11AllCities = 0
+  CT_P11Below50 = 0
+  CT_P11Below25 = 0
+  CT_P11Below10 = 0
+  CT_P11Below1 = 0
+  CT_P11OrigPopSum = 0
+  CT_P11PopSum = 0
+  CT_P11Captured = 0
+  Select CITIES POPULATION>=0 INTO CitySet
+  ForEach unit C IN CitySet
+    CT_P11AllCities++
+    if (REGION_ORIGINAL_OWNER(REGION_ID(C))==SelfID)
+      CT_P11Cities++
+      CT_P11OrigPopSum += ORIGINAL_POPULATION(C)
+      CT_P11PopSum += POPULATION(C)
+      if (OWNER(C)!=SelfID)
+        CT_P11Captured++
+      end
+      if (POPULATION_PERCENT(C)<50)
+        CT_P11Below50++
+      end
+      if (POPULATION_PERCENT(C)<25)
+        CT_P11Below25++
+      end
+      if (POPULATION_PERCENT(C)<10)
+        CT_P11Below10++
+      end
+      if (POPULATION_PERCENT(C)<1)
+        CT_P11Below1++
+      end
+      if (POPULATION_PERCENT(C)<LowestPct)
+        LowestPct = POPULATION_PERCENT(C)
+      end
+    end
+  end
+  CT_P11LowPct = LowestPct
+  // Cross-check: the same filter inside the SELECT, with a bare REGION_ID (the SELECT's own name).
+  Select CITIES REGION_ORIGINAL_OWNER(REGION_ID)==SelfID INTO SelSet
+  CT_P11CitiesSel = SIZE_OF(SelSet)
+END
+
+BLOCK CT_P11RegionGone()
+  CT_P11RegDestroyed++
+END
+
+// N is the KILLED value. Casualties is sent to the city's CURRENT owner (ch16). A missing
+// embedded int reads as -1 (ch15), so only positive values are added.
+BLOCK CT_P11Kill(int N)
+  if (N>0)
+    CT_P11Killed += N
+  end
+END
+
+BLOCK CT_P11KillBy(int N)
+  if (N>0)
+    CT_P11KilledBy += N
+  end
+END
+
+// Called from FOR BOTH, the last section, so the triggers save safely (probe P7). FOR BOTH runs
+// once, at game start, so CT_P11StartCities is the start count, and a reload doesn't reset it.
+// Event forms (ch16): "on each Region_Destroyed ANY of "Japan" ..." (Region_Destroyed),
+// "on casualties anything ->(unit ThisCity) KILLED ->(int NumKilled) ..." (Casualties).
+// ATTACKER comes after the other parameters (ch16 syntax line; Soviet Union.txt:103).
+// The ATTACKER faction is the same in all 10 files: "North America" (Maps/EarthRRUltra.txt:181).
+BLOCK CT_P11Setup()
+  CT_P11StartCities = CT_P11CountOrig()
+  CT_P11Sample()
+  on each tick +MINUTES(1) CT_P11Sample()
+  on each Region_Destroyed ANY OF ME CT_P11RegionGone()
+  on each Casualties anything KILLED ->(int N) CT_P11Kill(N)
+  on each Casualties anything KILLED ->(int N) ATTACKER "North America" CT_P11KillBy(N)
+END

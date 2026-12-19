@@ -1,7 +1,77 @@
 # PROGRESS
 
 ## Current phase
-**Phase 3 SIGNED OFF by the developer (2026-12-18). All steps (3.1, 3.1b, 3.2, 3.3) tested and committed. Phase 4 plan (`PHASE4_PLAN.md`) APPROVED as written (2026-12-18) after 3 independent review rounds; D18-D22 and Q7 take the recommendations (CLAUDE.md). Step 4.1 (probe P11) NOT started: awaiting go-ahead. No Phase 4 code.**
+**Phase 4, step 4.1: probe P11 (TEMPORARY) BUILT, reviewed and TESTED (results below). Uncommitted. Step 4.2 awaits the developer's go-ahead.** Phase 3 was signed off on 2026-12-18. The Phase 4 plan (`PHASE4_PLAN.md`) was approved as written, with D18-D22 and Q7 (CLAUDE.md).
+- **P11 test (new Conquest game as North America; read from world.txt; zero-valued ints are not written to saves, so a missing line = 0):**
+  - **Saves:**
+    - AUTO1 (9:59)
+    - SAVE1 "pre strike"
+    - SAVE2 "alaska destroyed"
+    - AUTO2 (20:00)
+    - SAVE3 "war declared"
+    - SAVE4 "hawaii destroyed"
+    - SAVE5 "canadian arctic destroyed"
+    - AUTO3 (30:00) and DATA (exit autosave)
+  - **Everything loads and runs:** every docs-only form parsed. The saved triggers read `ON EACH TIME 36001 EXECUTE "CT_P11Sample"`, `REGION_DESTROYED ANYTHING OF "<own faction>"` (ME is resolved to the faction name), and both `CASUALTIES ANYTHING KILLED -> (N) [ATTACKER "North America"]` lines.
+  - **D21 A works (A19 confirmed):** every faction has StartCities = Cities = CitiesSel = 52, and AllCities = 520 at the start. The in-SELECT form agreed with the ForEach form in every sample.
+  - **A18 holds:** InitOrigPop stayed constant in all 10 factions throughout, including after region removals.
+  - **Population lives only in cities:** OrigPopSum = InitOrigPop, and PopSum = OrigPop, everywhere until a region was removed.
+  - **Population lost = the STAT difference, exactly:**
+    - For all 10 factions, Killed (the sum of Casualties KILLED) = InitOrigPop - OrigPop, to the person. NA had 1,192,122 at AUTO3.
+    - NA's sum of (original - current) over its 4 struck cities in world.txt (Anchorage 298,192, Honolulu 853,252 to 7,867, Whitehorse 28,201, Yellowknife 20,344) is also exactly 1,192,122.
+    - Russia lost 6 original cities to Europe (Captured 6, its POPULATION fell, Europe's rose), but its ORIGINAL_POPULATION ignored the captures. Its Killed still equals its STAT difference.
+  - **REGIONS ARE REMOVED (this corrects PHASE4_PLAN section 2):**
+    - AllCities went 520, 519 (Alaska), 518, then 516 (Hawaii, Canadian Arctic). NA's Cities went 52, 51, 50, then 48.
+    - RegDestroyed = 3, one per region: `Region_Destroyed ANY OF ME` fires for the owner.
+    - world.txt keeps every city line even after its region is removed (Anchorage `298192;Anchorage;0`). That is why the old saves showed 520 cities: the old evidence was wrong. SELECT skips the removed ones.
+  - **Removal is not zero population:**
+    - Hawaii was removed with Honolulu at 7,867 (0.9%).
+    - Those survivors stay in ORIGINAL_POPULATION but leave POPULATION. NA's OrigPop - Pop = 7,867 at SAVE5, with no captures.
+    - They are not counted as killed, which is consistent with "population lost = STAT difference".
+  - **Cities do reach 0:** Anchorage, Whitehorse and Yellowknife ended at 0. At SAVE2 the sample caught Anchorage at 0 (Below1 1, LowPct 0) just before its region was removed.
+    - Below* drop back to 0 once the region is gone, because SELECT skips it. So D19 A needs the removed-region term: StartCities - Cities = 4 at AUTO3, the right answer, while Below10 alone gives 0.
+  - **ATTACKER filter works (D20):**
+    - NA: KilledBy = Killed (only its own strikes hit it).
+    - The 6 other factions with Killed > 0 (CA, SA, EU, RU, ME, SS) have KilledBy = 0. They were hit by others, so the filter narrows. An ignored filter would have given KilledBy = Killed everywhere.
+    - Casualties fires and its KILLED value is exact.
+  - **Not exercised:**
+    - No save was named as a reload (step 4). Samples ran 30 at SAVE5, then 31 at AUTO3 and DATA. Timer survival across a reload was already shown by P7 and Phase 3.
+    - Whether Casualties goes to the current or the original owner for a captured city: Russia's numbers are consistent either way.
+- **Step 4.1 (P11):**
+  - New file `Maps/Events/CasualtyTracker_P11.txt`, with blocks `CT_P11CountOrig`, `CT_P11Sample`, `CT_P11RegionGone`, `CT_P11Kill`, `CT_P11KillBy` and `CT_P11Setup`. The reading guide, expected values and citations are in its header.
+  - All 10 faction files get 19 TEMPORARY `CT_P11*` int globals, a USE line after CasualtyTracker.txt, and `CT_P11Setup()` last in FOR BOTH. The files are byte-identical and stay CRLF.
+  - **Setup (game start):** sets `CT_P11StartCities` once, takes one sample, then registers four triggers:
+    - a 1-minute sample timer
+    - `Region_Destroyed ANY OF ME`
+    - `Casualties anything KILLED ->(int N)`
+    - the same with `ATTACKER "North America"`
+  - **Sample (every minute):** all values are recomputed. It records:
+    - the 3 STATs
+    - the original-city count (D21 A: `Select CITIES POPULATION>=0`, then a ForEach with `REGION_ORIGINAL_OWNER(REGION_ID(C))==SelfID`)
+    - the in-SELECT cross-check count
+    - the all-owners total
+    - the counts below 50/25/10/1% and LowPct
+    - OrigPopSum, PopSum and Captured
+    Only Samples and the event counters accumulate. Casualties only adds positive KILLED values (a missing embedded int reads -1, ch15).
+  - **Deviations from the 4.1 row:**
+    - 2 extra globals: `CT_P11Samples` (did the timer survive a reload?) and `CT_P11PopSum` (POPULATION(unit) against the ORIGINAL_POPULATION STAT).
+    - 19 globals instead of "about 15".
+    - Region_Destroyed is built with `OF ME`, the shipped form (Main-2/EVENTS/Soviet Union.txt:106), not `OF SelfID`. The plan row now notes this.
+  - **ATTACKER faction:** "North America", the same in all files (Maps/EarthRRUltra.txt:181). The developer plays NA.
+  - **Docs-only forms** (any one could stop the file loading):
+    - the always-true SELECT and the in-SELECT `REGION_ORIGINAL_OWNER(REGION_ID)`
+    - POPULATION/ORIGINAL_POPULATION/POPULATION_PERCENT on a unit
+    - Region_Destroyed ANY OF
+    - Casualties KILLED ->(int) [ATTACKER]
+  - **Review:** self-review, then 2 independent rounds.
+    - Round 1: no bugs. Applied: `OF SelfID` changed to the shipped `OF ME`, a N>0 guard in the Casualties handlers, clearer expected values, and an ATTACKER reading note (play as NA).
+    - Round 2: no bugs. Its 6 comment and reading-guide nits were applied and not re-reviewed (comments only): inconclusive-ATTACKER guidance, the ME/plan note, the ++ local citation, the "only Samples accumulates" wording, OrigPopSum after a region removal, and LowPct 99 on a fresh game.
+  - **Test asked for** (PHASE4_PLAN.md section 5, 4.1): a new Conquest game as North America.
+    1. Save at the start.
+    2. Nuke one of your own cities hard, then save.
+    3. If possible, destroy a whole region, then save.
+    4. Reload, wait a minute, then save.
+    Optionally, strike one enemy city as NA, for the ATTACKER check.
 - **3.3 test (new Conquest game; player = North America):**
   - SAVE1 "ready": player 0. Sub-Saharan Africa (AI) had already launched `6x500kt_MRBM` 2 times (total 2): AI launches count by type.
   - SAVE2 "n asat fired": `Nuclear_ASAT` 1, total 1 (counted once, so D17 holds).
@@ -190,10 +260,14 @@ Review history:
 - Phase 4 note: use `STAT("INITIAL_POPULATION")` / `INITIAL_ORIGINAL_POPULATION` as the baseline (Scenario/LIB/Common.txt:2,6), not first-minute samples.
 
 ## Open items
+- **Project goal (developer, 2026-12-18):** the mod is meant to show **both your own and your opponents' losses in a war**, so the player can judge the relative effectiveness of their fighting. Today each faction counts only its own losses, and the popup shows only the player's. Implications for Phase 5/6, to be raised as [DECISION]s there:
+  - Population lost of any faction can be read directly with `STAT(..., <faction id>)`.
+  - Unit, building, warhead and city counts live in each faction's own script, so the player's display needs them passed across. Probe P3 showed custom events with values work.
+  - D20: the ATTACKER filter works (P11), so per-enemy attribution of casualties is possible. The open caveat is the current-owner issue.
 - [DECISION] Live display vs end-of-war summary: still open, needed by Phase 6.
 - Save risk: a save made with the probes may keep triggers that call CT_ probe blocks. Removing the probes file could break such saves. Use throwaway games.
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
 Next session: read this file first. Then
-1. On the developer's go-ahead: step 4.1, probe P11 (PHASE4_PLAN.md section 4). Review loop, then the 4.1 test checklist (section 5).
+1. On the developer's go-ahead: step 4.2, which removes P11 (faction files restored, as for P10) and adds population lost (PHASE4_PLAN.md 3.1). P11 supports D18/A18 as planned.
