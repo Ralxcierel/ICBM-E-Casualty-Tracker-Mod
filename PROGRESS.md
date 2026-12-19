@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 5, step 5.1 (probe P12) BUILT and reviewed, awaiting the developer's in-game test.** The Phase 5 plan (`PHASE5_PLAN.md`) was approved as written on 2026-12-18: D20 (revisited), D23-D26 and Q8-Q10 are in CLAUDE.md. It went through 3 independent plan reviews; round 3's fixes were not re-reviewed (cap).
+**Phase 5: step 5.1 (probe P12) TESTED and DONE (2026-12-18). D27 (single-section layout) PASSED: the developer loaded a save from the 3-faction game with no error. The D23 amendment is approved (CLAUDE.md): start by `War_Started FOR ME`, end by the 1-minute timer. Step 5.2 has NOT started, and P12 is still installed.** The Phase 5 plan (`PHASE5_PLAN.md`) was approved as written on 2026-12-18: D20 (revisited), D23-D26 and Q8-Q10 are in CLAUDE.md. It went through 3 independent plan reviews; round 3's fixes were not re-reviewed (cap).
 - **Step 5.1 (P12, TEMPORARY):**
   - New file `Maps/Events/CasualtyTracker_P12.txt`. Its header is the reading guide: digit masks, expected values and citations.
   - All 10 faction files gain 22 TEMPORARY `CT_P12*` ints, a USE line after CasualtyTracker.txt, and `CT_P12Setup()` last in FOR BOTH. The files stay byte-identical and CRLF.
@@ -42,7 +42,7 @@
     - The CeaseFire row keeps the old ticks.
     - Caveat: SAVE5 is only 260-664 ticks (4-11 s) after expiry. A war resumes only by a new declaration, which fires War_Started.
   - **Side observation:** CA and SA were allied (2) through AUTO1. By SAVE4 they were neutral (1), with a CeaseFire entry between them (261680).
-  - **D27 save shape as predicted:** every inactive faction saves `FOR PLAYER` / `FOR BOTH` / `EXECUTE "CT_P12Start" ` / blank / `END` (SAVE5:3952-3956). The in-game load (checklist step 0) is to be confirmed by the developer.
+  - **D27 save shape as predicted:** every inactive faction saves `FOR PLAYER` / `FOR BOTH` / `EXECUTE "CT_P12Start" ` / blank / `END` (SAVE5:3952-3956). **The developer loaded such a save with no error (2026-12-18): D27 PASS.**
   - **Not exercised:** a surrender (A23, Q11, SurrEv, A20) and Game_Finished.
 - **P12 load failure (2026-12-18), fixed:** "(Maps/Events/CasualtyTracker_P12.txt, 193) variable Ceasefire not defined", in a 3-faction and a 10-faction game.
   - `on each Ceasefire FOR ME` doesn't load, although CEASEFIRE is in ICBM.exe's event keyword table. The War_Started line above it apparently parsed.
@@ -387,7 +387,19 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-Next session: read this file first. Then
-1. Get the developer's P12 test results (saves). Read the CT_P12 values and the Relations/CeaseFire rows from world.txt, and answer A21, A22, A23, Q8 and Q11 (PHASE5_PLAN.md section 4). If a surrender happened, also check A20 (`CT_OrigCities`, `OriginalOwner` lines).
-2. If A22 fails (a ceasefire still reads as war), raise the ceasefire-mask fallback as a new [DECISION] before step 5.2.
-3. On the developer's go-ahead: step 5.2 (remove P12; conflict state).
+Next session: read this file first, then CLAUDE.md (D23 amended, D27) and PHASE5_PLAN.md. Then:
+1. **Step 5.2 (the developer gave the go-ahead on 2026-12-18): remove P12 and build the conflict state.**
+   - Remove `Maps/Events/CasualtyTracker_P12.txt`, its USE line, the 22 `CT_P12*` globals and `CT_P12Start()`. Put `CT_FactionStart()` back as the faction files' single FOR BOTH call (D27). Keep the 10 files byte-identical and CRLF.
+   - Add `CT_AtWarWith(i)`, with these rules:
+     - i != SelfID
+     - `ENEMIES(SelfID, i)`
+     - `FACTION_ACTIVE(i)`, which ch17 says is already 0 for a surrendered faction, so the `SURRENDERED(i)` check may be redundant; a surrender is still untested
+     - and `SURRENDERED(SelfID)==0` ends one's own conflict
+   - Add `CT_CheckWar()` and the conflict globals (`CT_InConflict`, `CT_ConflictNo`, `CT_ConflictStart`, `CT_ConflictEnd`).
+   - Add the trigger `on each War_Started FOR ME CT_CheckWar()`, plus `CT_CheckWar()` from the minute timer (D23 amended; NO Ceasefire trigger).
+   - The popup gains "war N, M min" or "at peace".
+   - Setups go inside `CT_FactionStart()`, never as a second FOR BOTH line (D27, Rule 2).
+   - No reset or gate yet (that's 5.3a).
+2. Update PHASE5_PLAN.md first for the D23 amendment and A22 = true: drop the Ceasefire trigger and the ceasefire-mask fallback from sections 3.1, 4 and 6.
+3. Self-review plus the independent review loop, then the 5.2 test checklist (PHASE5_PLAN.md section 5). Also check that a save with inactive factions still loads.
+4. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.

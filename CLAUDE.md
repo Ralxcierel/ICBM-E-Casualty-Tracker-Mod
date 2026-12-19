@@ -133,6 +133,7 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 - **Q8** A war that resumes after a ceasefire is a new conflict.
 - **Q9** When one enemy leaves a still-running conflict, show a short line for that pair.
 - **Q10** A pair war that ends and resumes within the player's conflict: both stretches are added.
+- **D23 amended** (2026-12-18, developer-approved, after P12): `on each Ceasefire FOR ME` does not load ("variable Ceasefire not defined"). A conflict's **start** is caught at once by `on each War_Started FOR ME` (P12: it fires for both sides, with the relations already changed inside the handler). Its **end** is caught by the 1-minute timer re-reading the relations, so up to a minute late. A ceasefire reads as "not at war" (A22 true, P12), so no ceasefire mask is needed. An expired ceasefire stays neutral (Q8, P12).
 - **D27** (2026-12-18, developer-approved) Faction-file layout, amending D1: one section only. `FOR BOTH` holds a single call, `CT_FactionStart()`, which calls the game's `SetCommonAIEvents()` when `SelfID!=PlayerID` and then the mod's setups. `FOR AI` is removed. Reason: in an inactive faction the save keeps the unrun `EXECUTE "SetCommonAIEvents"` line, and a following non-empty `FOR BOTH` made the save unloadable ("variable BOTH not defined"). [ASSUMPTION A29] In single player, the AI factions are the active factions other than PlayerID.
 
 ## Commands
