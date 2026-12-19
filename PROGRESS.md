@@ -12,6 +12,17 @@
     - Round 1: no load-stoppers. The power-of-ten multiplier no longer overflows on the last loop pass, and the expected Minutes and ActiveAll values were corrected.
     - Round 2: nothing material. Applied, not re-reviewed: `on Surrendered ME` without `each` (now the exact shipped form), 2 citations, notes on inactive factions' digits, and FACTION_ACTIVE clearing on surrender. The plan's 5.1 checklist also got a ceasefire-length note.
   - **Test asked for:** PHASE5_PLAN.md section 5, 5.1.
+- **BUG FOUND (2026-12-18, while starting the P12 test): saves with inactive factions don't load.**
+  - The game showed "Map loading error: (SAVES/DATA/world.txt, 2294) variable BOTH not defined". DATA is the 4.3 test's exit autosave (20:20): the Phase 4 build, no P12, 8 inactive factions.
+  - **Cause:**
+    - An inactive faction never runs its script, so the save keeps the script as written. Line 2293 holds `EXECUTE "SetCommonAIEvents" ` from FOR AI, with no "triggered" mark.
+    - The next line is our non-empty `FOR BOTH`. The loader reads the two as `EXECUTE ... FOR BOTH`: the same family as the earlier "variable PLAYER not defined" bug.
+    - Vanilla is safe because its FOR BOTH is empty, so the saver omits it. In vanilla SAVE9 (:2955-2957), the unexecuted EXECUTE is followed by END.
+    - Active factions are safe: their FOR AI line is marked "triggered".
+  - **Scope:** this is in every build since Phase 1, and in P12. It only bites when **loading** a save from a game with inactive factions. Full 10-faction games were unaffected (every earlier reload test). Reading the values from world.txt still works.
+  - **[DECISION D27] OPEN (developer):** the fix changes the faction-file layout, so D1 ("keep their original lines") needs the developer.
+    - Proposal: one section only. FOR BOTH holds a single `CT_FactionStart()` call, which calls `SetCommonAIEvents()` when `SelfID!=PlayerID`, then our setups. FOR AI is removed.
+    - [ASSUMPTION A29] In single player, the AI factions are the active factions other than PlayerID.
 
 **Phase 4 SIGNED OFF by the developer (2026-12-18). Steps 4.1 (probe P11), 4.2 (population lost) and 4.3 (cities lost) are built, reviewed, tested and committed; 4.4 is skipped (D20 = A). No Phase 5 work has started. Step 4.2 (population lost) PASSED and was committed in c446555. Step 4.1 (probe P11) was tested and committed in a1e60ca.** Phase 3 was signed off on 2026-12-18. The Phase 4 plan (`PHASE4_PLAN.md`) was approved as written, with D18-D22 and Q7 (CLAUDE.md).
 - **4.3 test (new Conquest game, NA vs Central America only: the other 8 factions were inactive, `Active false`):**
