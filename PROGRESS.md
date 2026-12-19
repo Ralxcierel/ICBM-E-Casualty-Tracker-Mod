@@ -12,6 +12,38 @@
     - Round 1: no load-stoppers. The power-of-ten multiplier no longer overflows on the last loop pass, and the expected Minutes and ActiveAll values were corrected.
     - Round 2: nothing material. Applied, not re-reviewed: `on Surrendered ME` without `each` (now the exact shipped form), 2 citations, notes on inactive factions' digits, and FACTION_ACTIVE clearing on surrender. The plan's 5.1 checklist also got a ceasefire-length note.
   - **Test asked for:** PHASE5_PLAN.md section 5, 5.1.
+- **P12 test (new Conquest game as North America; 3 active factions: NA 0, CA 1, SA 2; 7 inactive). Read from world.txt with a throwaway script:**
+  - **Saves:**
+    - SAVE1 "ready" (Time 0: scripts not yet run, everything 0)
+    - SAVE2 "declared double war" (Time about 36001-36160)
+    - AUTO3 (30:00) and AUTO1 (40:00)
+    - SAVE3 "deal with central america" and SAVE4 "deal with south america" (both sampled at tick 169201)
+    - AUTO2 (50:00)
+    - SAVE5 "both ceasefires run out" (Time 207904) and DATA (the same)
+  - **A21, every remaining docs-only form loads and works:**
+    - GET_RELATIONS, SURRENDERED, FACTION_ACTIVE, one-argument ENEMIES and `War_Started FOR ME`.
+    - The save rebuilds the last one as `ON EACH WAR_STARTED BETWEEN "North America" AND ANYONE`.
+    - (`Ceasefire FOR ME` failed earlier; see below.)
+  - **War_Started fires once per war, for both sides:**
+    - NA WarEv 2 (it declared on CA and SA), CA 1, SA 1. All at tick 36160.
+    - Inside the handler the relations had ALREADY changed: NA WarMask 110, CA and SA 1. So D23's event path works for starts.
+    - SAVE2's Relations rows already show war (0) while WarEv is still 0. The declaration changes the relation, and the event follows a moment later.
+  - **The three readings agree** (EnCount = RelCount = SetSize):
+    - NA 2, CA 1, SA 1.
+    - Bitscale NA 6 (bits 1 and 2), CA 1, SA 1. EnMask NA 110.
+    - ActiveAll 111 (3 factions). All match the save rows.
+  - **GET_RELATIONS uses the save's coding:** RelLo CA 22321 means NA war (0), self 1, SA allies (2). That's the Relations row `0 1 2`.
+  - **A22 TRUE, a ceasefire reads as "not at war":**
+    - After both deals, AUTO2 (tick 180001) has EnCount, RelCount and SetSize 0 and Bitscale 0 for all 3 factions, with RelLo 22222.
+    - The save's Relations row is 1 (neutral). The `CeaseFire` row holds each ceasefire's **expiry tick**: NA-CA 207240, NA-SA 207644, about 36000 ticks (10 minutes) after the deals.
+    - **The ceasefire-mask fallback is not needed.**
+  - **Q8, an expired ceasefire does NOT bring the war back:**
+    - SAVE5 (Time 207904, after both expiry ticks): Relations still 1 (neutral), no new War_Started (NA WarEv still 2).
+    - The CeaseFire row keeps the old ticks.
+    - Caveat: SAVE5 is only 260-664 ticks (4-11 s) after expiry. A war resumes only by a new declaration, which fires War_Started.
+  - **Side observation:** CA and SA were allied (2) through AUTO1. By SAVE4 they were neutral (1), with a CeaseFire entry between them (261680).
+  - **D27 save shape as predicted:** every inactive faction saves `FOR PLAYER` / `FOR BOTH` / `EXECUTE "CT_P12Start" ` / blank / `END` (SAVE5:3952-3956). The in-game load (checklist step 0) is to be confirmed by the developer.
+  - **Not exercised:** a surrender (A23, Q11, SurrEv, A20) and Game_Finished.
 - **P12 load failure (2026-12-18), fixed:** "(Maps/Events/CasualtyTracker_P12.txt, 193) variable Ceasefire not defined", in a 3-faction and a 10-faction game.
   - `on each Ceasefire FOR ME` doesn't load, although CEASEFIRE is in ICBM.exe's event keyword table. The War_Started line above it apparently parsed.
   - The trigger and its handler were removed. Its 3 `CT_P12Cease*` globals stay declared, unused (always 0).
