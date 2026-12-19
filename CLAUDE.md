@@ -133,6 +133,7 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 - **Q8** A war that resumes after a ceasefire is a new conflict.
 - **Q9** When one enemy leaves a still-running conflict, show a short line for that pair.
 - **Q10** A pair war that ends and resumes within the player's conflict: both stretches are added.
+- **D27** (2026-12-18, developer-approved) Faction-file layout, amending D1: one section only. `FOR BOTH` holds a single call, `CT_FactionStart()`, which calls the game's `SetCommonAIEvents()` when `SelfID!=PlayerID` and then the mod's setups. `FOR AI` is removed. Reason: in an inactive faction the save keeps the unrun `EXECUTE "SetCommonAIEvents"` line, and a following non-empty `FOR BOTH` made the save unloadable ("variable BOTH not defined"). [ASSUMPTION A29] In single player, the AI factions are the active factions other than PlayerID.
 
 ## Commands
 

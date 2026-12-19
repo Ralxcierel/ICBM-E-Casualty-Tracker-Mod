@@ -1,13 +1,15 @@
 // CasualtyTracker: replaces the game's faction events file for Atomic Earth
 // (loaded by Maps/EarthRRUltra.txt with Events FromFile). All 10 faction files are identical,
-// as in the base game. The game's original lines are kept unchanged:
-//   USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt", then FOR AI / SetCommonAIEvents().
+// as in the base game. The game's USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt" is kept.
+// Its FOR AI / SetCommonAIEvents() is NOT a section here any more (D27): CT_FactionStart() calls
+// SetCommonAIEvents() for every faction but the player's (Maps/Events/CasualtyTracker.txt).
 //
-// LAYOUT (probe P7): every trigger this mod registers lives in FOR BOTH, the LAST section.
+// LAYOUT (probe P7, D27): FOR BOTH is the ONLY section, and it holds ONE call.
 // When the game saves, it writes each waiting trigger into its section and then the next
 // section's switch line. A waiting "... EXECUTE ..." followed by "FOR PLAYER" is read back as
-// "EXECUTE ... FOR PLAYER" and the save fails to load (in-game test, 2026-12-18). With nothing
-// after FOR BOTH, our triggers are followed only by END.
+// "EXECUTE ... FOR PLAYER" and the save fails to load (in-game test, 2026-12-18). The same
+// happened to an unrun EXECUTE followed by FOR BOTH ("variable BOTH not defined", D27).
+// With one section, our triggers and lines are followed only by END.
 
 // Globals must come before any USE or BLOCK (icbm-mod.com ch15, "Variables").
 // Saved text values longer than ~100 characters can't be read back (in-game test,
@@ -229,14 +231,12 @@ USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"
 USE "Maps/Events/CasualtyTracker_P12.txt"
 
-FOR AI
-  SetCommonAIEvents()
-
+// D27: one section, one call. An inactive faction never runs it, and its save then holds
+// 'EXECUTE "..." ' followed by END, as the base game's do. A second unrun line or section after
+// it may be read back as part of it (observed: EXECUTE + FOR BOTH), so add new setups inside
+// CT_FactionStart(), never here. TEMPORARY: CT_P12Start() (P12) calls CT_FactionStart();
+// step 5.2 puts CT_FactionStart() back here.
 FOR BOTH
-  CT_Skeleton()
-  CT_LossSetup()
-  CT_LaunchSetup()
-  CT_CitySetup()
-  CT_P12Setup()
+  CT_P12Start()
 
 END

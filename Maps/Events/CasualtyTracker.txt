@@ -1508,3 +1508,31 @@ END
 BLOCK CT_Skeleton()
   on each tick +MINUTES(1) CT_Heartbeat()
 END
+
+// The faction files' only start call (D27): FOR BOTH holds this one line, and there is no FOR AI.
+// Why: an inactive faction never runs its script, so a save keeps its lines unrun. The base
+// game's FOR AI line was saved as 'EXECUTE "SetCommonAIEvents" ' with no "triggered" mark, and
+// our non-empty FOR BOTH after it was read back as 'EXECUTE ... FOR BOTH': the save failed with
+// "variable BOTH not defined" (SAVES/DATA/world.txt:2293-2294, 2026-12-18). The base game is safe
+// only because its FOR BOTH is empty and not saved (vanilla SAVE9 world.txt:2955-2957: EXECUTE,
+// then END). With one call in one section, an inactive faction saves 'EXECUTE "CT_FactionStart" '
+// followed by END, the vanilla shape.
+// SetCommonAIEvents() is the game's FOR AI call, kept for every faction but the player's
+// (ASSUMPTION A29: in single player the AI factions are the active factions other than PlayerID;
+// ch17: PlayerID is -1 if there is none, so then every faction gets the AI events, as FOR AI did).
+// PlayerID at game start (tick 0) is unverified: P7 saw it only in the 1-minute timer. In the base
+// game a wrong value would show nothing: SetCommonAIEvents() is empty in Maps/Events/CommonAI.txt
+// and in Conquest's override. It would matter only with a mod that fills that block.
+// It is defined in CommonAI.txt, which each faction file USEs before this file, so it is read
+// first (ch15). Order kept from the old layout: the AI events first (FOR AI came before FOR
+// BOTH), then this mod's setups in their old order. CT_CitySetup stays after CT_LossSetup.
+// int != : Scenario/LIB/Invasion.txt:101 (0!=Leader); != on strings: Main-4/EVENTS/Soviet Union.txt:143.
+BLOCK CT_FactionStart()
+  if (SelfID!=PlayerID)
+    SetCommonAIEvents()
+  end
+  CT_Skeleton()
+  CT_LossSetup()
+  CT_LaunchSetup()
+  CT_CitySetup()
+END

@@ -48,8 +48,8 @@
 // ActiveAll digit, also in its own sample. That is not the script stopping: check Minutes (Q11).
 // With war between NA (0) and CA (1): NA EnMask 10, Bitscale 2, RelLo 22212; CA EnMask 1,
 // Bitscale 1, RelLo 22221. EnCount = RelCount = SetSize = 1 for both.
-// Delete this file, its USE line, the CT_P12 globals and the CT_P12Setup() call in the faction
-// files after the test (step 5.2).
+// Delete this file, its USE line and the CT_P12 globals after the test, and put CT_FactionStart()
+// back as the faction files' FOR BOTH call (step 5.2).
 //
 // ORDER MATTERS: each block is defined above the lines that call it (ch15).
 //
@@ -183,7 +183,8 @@ BLOCK CT_P12Fin()
   CT_P12GameFin = 1
 END
 
-// Called last in FOR BOTH (probe P7: triggers live in the last section). Takes one sample at
+// Called from CT_P12Start(), after CT_FactionStart() (probe P7: triggers live in FOR BOTH).
+// Takes one sample at
 // game start, then registers the timer and the four event triggers.
 BLOCK CT_P12Setup()
   CT_P12Sample()
@@ -192,4 +193,12 @@ BLOCK CT_P12Setup()
   on each Ceasefire FOR ME CT_P12Cease()
   on Surrendered ME CT_P12Surr()
   on Game_Finished CT_P12Fin()
+END
+
+// TEMPORARY: the faction files' single FOR BOTH call while P12 is installed (D27: one call in
+// one section). CT_FactionStart is in CasualtyTracker.txt, USEd before this file. Step 5.2
+// removes this block and points FOR BOTH back at CT_FactionStart().
+BLOCK CT_P12Start()
+  CT_FactionStart()
+  CT_P12Setup()
 END
