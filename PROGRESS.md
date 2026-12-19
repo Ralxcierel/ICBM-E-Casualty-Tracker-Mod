@@ -1,7 +1,17 @@
 # PROGRESS
 
 ## Current phase
-**Phase 5: step 5.3b (population and city baselines) TESTED and PASSED (2026-12-19). Steps 5.1-5.3b are done. Awaiting the go-ahead for step 5.4a.**
+**Phase 5: step 5.4a (reports) BUILT, REVIEWED and COMMITTED (56ab398, 2026-12-19), AWAITING the developer's in-game test (PHASE5_PLAN.md section 5, 5.4a). Do not start 5.4b until the developer reports the results and gives the go-ahead (given for 5.4a on 2026-12-19).**
+- **Step 5.4a (D25 A):**
+  - Faction files (all 10 identical, CRLF) gain 50 saved ints `CT_ER<item><ID>`: items U, B, C, W, N; IDs 0-9.
+  - `CT_SendReports()`: every faction, from `CT_Heartbeat` after `CT_CheckWar` and `CT_RecountCities`, throws "CT_RU" (units), "CT_RB" (buildings), "CT_RC" (`CT_WarCities()`), "CT_RW" (warheads) and, last, "CT_RN" (`CT_ConflictNo`). Each is `PARM SelfID PARM value globally`, the P3 form (906b150:32).
+  - `CT_ReportSetup()` registers `on each "CT_R*" ->(int ID) ->(int V)` in every faction, inside `CT_FactionStart()` after `CT_WarSetup()` (D27). `CT_KeepReport()` lets only the player's script store, and never its own report. Generated `CT_GotR*` blocks store by ID.
+  - Nothing changes on screen. I read the stored values from the save.
+  - **[ASSUMPTION A31]:** a throw's two PARMs reach the captures by position. P3 used a string and an int, so position vs type wasn't proven. The test checks that slot `<ID>` holds faction `<ID>`'s figures.
+  - **Review:** self-review plus 1 independent round, with nothing material. The 50 names were checked by script, and the files are byte-identical and CRLF. Its 2 nits (A31 recorded, checklist timing) were applied and not re-reviewed.
+  - **Test asked for:** PHASE5_PLAN.md section 5, 5.4a.
+
+**Step 5.3b (population and city baselines) TESTED and PASSED (2026-12-19).**
 - **5.3b test (new Conquest game as North America). Saves: SAVE1 (22269), SAVE2 (58504), SAVE3 (113180), QUICK1/QUICK2 (141341, a quicksave and its reload), AUTO3, AUTO1, AUTO2, SAVE4 (295905), SAVE5 (314322), SAVE6 = DATA (320844).**
   - **Check method:** NA's population lost = the sum of (initial - current) over the first 52 lines of the save's `Cities` / `WithInitial` list (NA's group; the other cities in that slice had no losses). The cities under 10% were counted from the same lines. Each figure below matched **exactly**.
   - **Step 1, peace: PASS.** At SAVE2 NA had lost 517,527 people to its own nukes, and `CT_PopWar` / `CT_CitiesWar` are 0, so the popup shows 0.
@@ -451,6 +461,7 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-1. **After the developer's go-ahead: step 5.4a** (every faction sends its 5 reports each minute; the player's script stores the latest values, visible in the save only; D25; PHASE5_PLAN.md 3.3 and section 4).
-2. Possible later [QUESTION]: shrink the end-of-war window (about 24 losses in about 51 s in the 5.3a test) with a faster CT_CheckWar timer. Later cleanup: remove the dead CT_CitiesLost++ branch in CT_CountLoss.
-3. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
+1. **Wait for the developer's 5.4a test results** (PHASE5_PLAN.md section 5, 5.4a). In the player's block, check `CT_ER<item><ID>` against each faction's own `CT_UnitsLost`, `CT_BuildingsLost`, cities (`CT_CitiesLost - CT_CitiesBase` in war, `CT_CitiesWar` in peace), `CT_WarheadsLaunched` and `CT_ConflictNo`, allowing a minute of lag. Check A31 (the slots aren't swapped) and that no AI block holds any `CT_ER`.
+2. After the go-ahead: **step 5.4b** (per-pair figures: start values, the display rule, freezing, Q10, the clear at a new conflict, and enemy figures in the popup; PHASE5_PLAN.md 3.3).
+3. Possible later [QUESTION]: shrink the end-of-war window with a faster CT_CheckWar timer. Later cleanup: remove the dead CT_CitiesLost++ branch in CT_CountLoss.
+4. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
