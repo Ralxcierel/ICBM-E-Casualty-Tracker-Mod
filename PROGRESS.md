@@ -1,7 +1,21 @@
 # PROGRESS
 
 ## Current phase
-**Phase 5: step 5.4a (reports) TESTED and PASSED (2026-12-19). Awaiting the go-ahead for step 5.4b.**
+**Phase 5: step 5.4b (per-enemy figures) BUILT, REVIEWED and COMMITTED (74ce6f0, 2026-12-19), AWAITING the developer's in-game test (PHASE5_PLAN.md section 5, 5.4b). Do not start 5.5a until the developer reports the results and gives the go-ahead (given for 5.4b on 2026-12-19).**
+- **Step 5.4b (D26, Q10, A25):**
+  - Faction files (all 10 identical, CRLF): 120 new saved ints, used by the player only. `CT_ES<U,B,C,W,N,P><i>` (start values), `CT_EF<U,B,C,W,P><i>` (frozen values), `CT_EAtWar<i>` (pair flags).
+  - `CT_Pair<i>()` (generated, one per ID):
+    - **Pair start:** flag 1, start values from the latest `CT_ER*` reports (N = StartNo), population from `CT_PopulationLost(i)`.
+    - **Pair end:** adds the current stretch to the frozen values (Q10), then flag 0.
+  - `CT_ClearPairs()` runs at the player's conflict start. `CT_UpdatePairs()` runs at the end of every `CT_CheckWar` call. Both are player only.
+  - **Display rule** (`CT_EnemyNow`, `CT_EnemyPopNow`), applied at display time: report minus start, or the report itself if the enemy's conflict number rose; clamped at 0. Population is live minus start.
+  - **Popup:** appends "; enemy <FACTION_NAME(i)>: units, buildings, cities, population lost, warheads launched" for each enemy at war now or with a frozen figure above 0.
+  - **[ASSUMPTION A32]:** `FACTION_NAME(id)` (docs only, ch17) loads. Fallback: a hardcoded name per ID.
+  - **Known limit:** an enemy whose ended pair war left all-zero figures drops off the popup in peace. A very long popup (many enemies) may be cut off on screen; that is for Phase 6.
+  - **Review:** self-review plus 2 independent rounds, with no bugs. Round 1 nits: `ESum` no longer adds raw population (int overflow), and a checklist line that the AI blocks stay 0. Round 2: nothing (index correctness, nesting and names checked by script).
+  - **Test asked for:** PHASE5_PLAN.md section 5, 5.4b.
+
+**Step 5.4a (reports) TESTED and PASSED (2026-12-19).**
 - **5.4a test (new Conquest game as North America, all 10 factions active). Saves: SAVE1 (0), SAVE2 (36004), SAVE3 (38199), SAVE4 (66049), SAVE5 = DATA (75771). Each faction's own values were compared with the player's `CT_ER<item><ID>` slots by a throwaway script.**
   - **Wars seen:** NA vs Central America (36005, War_Started; ended 75601, so the popup shows "at peace" with the war's 6 buildings frozen). AI wars: Middle East-North Africa vs Sub-Saharan Africa (36700), Russia vs East Asia (49904), Central America vs South America (72124).
   - **Reports stored and correct: PASS.** At SAVE4 and SAVE5 every faction's slot equals its own units, buildings, cities, warheads and conflict number. The exceptions are a few off by one (East Asia buildings 4 vs 3 at SAVE4; Sub-Saharan Africa units 16 vs 15, 19 vs 18), which is the allowed minute of lag. AI-vs-AI wars are reported too.
@@ -468,6 +482,7 @@ Review history:
 - Multiplayer: a `Message` reaches every screen. Out of scope (single-player first).
 
 ## Next step
-1. **After the developer's go-ahead: step 5.4b** (per-pair figures: start values, the display rule, freezing, Q10, the clear at a new conflict, and enemy figures in the popup; D26, Q10, A25; PHASE5_PLAN.md 3.3). It adds the planned per-enemy ints: start values, frozen values and pair flags (plan 3.2).
-2. Possible later [QUESTION]: shrink the end-of-war window with a faster CT_CheckWar timer. Later cleanup: remove the dead CT_CitiesLost++ branch in CT_CountLoss.
-3. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
+1. **Wait for the developer's 5.4b test results** (PHASE5_PLAN.md section 5, 5.4b). Check the popup's enemy lines against each enemy's own values, the player's `CT_ES*` / `CT_EF*` / `CT_EAtWar*`, and the display rule (A25: up to a minute of lag). Check that the AI blocks hold no `CT_ES*` / `CT_EF*`. If the map doesn't load, A32 (FACTION_NAME) is the first suspect.
+2. After the go-ahead: **step 5.5a** (the end-of-war summary at conflict end and on Game_Finished, shown once via `CT_SummaryNo`, and the peacetime popup; PHASE5_PLAN.md 3.4).
+3. Possible later [QUESTION]: shrink the end-of-war window with a faster CT_CheckWar timer. Later cleanup: remove the dead CT_CitiesLost++ branch in CT_CountLoss.
+4. Still open, for a long game later: a surrender (A20, A23, Q11) and Game_Finished.
