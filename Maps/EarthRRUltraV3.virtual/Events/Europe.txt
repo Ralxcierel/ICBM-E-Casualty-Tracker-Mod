@@ -214,6 +214,59 @@ def int CT_PopBase = 0       // CT_PopulationLost(SelfID) when the current or la
 def int CT_CitiesBase = 0    // CT_CitiesLost when the current or last conflict started
 def int CT_PopWar = 0        // population lost in the last conflict, frozen at its end
 def int CT_CitiesWar = 0     // cities lost in the last conflict, frozen at its end
+// Phase 5 step 5.4a (PHASE5_PLAN.md 3.3, D25): the latest report from faction ID i (0-9), kept by
+// the player's script only (0 in every other faction). U units, B buildings, C cities, W warheads
+// lost or launched in that faction's current or last conflict; N its CT_ConflictNo.
+def int CT_ERU0 = 0
+def int CT_ERU1 = 0
+def int CT_ERU2 = 0
+def int CT_ERU3 = 0
+def int CT_ERU4 = 0
+def int CT_ERU5 = 0
+def int CT_ERU6 = 0
+def int CT_ERU7 = 0
+def int CT_ERU8 = 0
+def int CT_ERU9 = 0
+def int CT_ERB0 = 0
+def int CT_ERB1 = 0
+def int CT_ERB2 = 0
+def int CT_ERB3 = 0
+def int CT_ERB4 = 0
+def int CT_ERB5 = 0
+def int CT_ERB6 = 0
+def int CT_ERB7 = 0
+def int CT_ERB8 = 0
+def int CT_ERB9 = 0
+def int CT_ERC0 = 0
+def int CT_ERC1 = 0
+def int CT_ERC2 = 0
+def int CT_ERC3 = 0
+def int CT_ERC4 = 0
+def int CT_ERC5 = 0
+def int CT_ERC6 = 0
+def int CT_ERC7 = 0
+def int CT_ERC8 = 0
+def int CT_ERC9 = 0
+def int CT_ERW0 = 0
+def int CT_ERW1 = 0
+def int CT_ERW2 = 0
+def int CT_ERW3 = 0
+def int CT_ERW4 = 0
+def int CT_ERW5 = 0
+def int CT_ERW6 = 0
+def int CT_ERW7 = 0
+def int CT_ERW8 = 0
+def int CT_ERW9 = 0
+def int CT_ERN0 = 0
+def int CT_ERN1 = 0
+def int CT_ERN2 = 0
+def int CT_ERN3 = 0
+def int CT_ERN4 = 0
+def int CT_ERN5 = 0
+def int CT_ERN6 = 0
+def int CT_ERN7 = 0
+def int CT_ERN8 = 0
+def int CT_ERN9 = 0
 
 USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"

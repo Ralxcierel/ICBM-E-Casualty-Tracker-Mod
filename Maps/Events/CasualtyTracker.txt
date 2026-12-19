@@ -1259,6 +1259,242 @@ BLOCK CT_WarSetup()
   on each War_Started FOR ME CT_CheckWar()
 END
 
+// ---------------------------------------------------------------------------------------------
+// Phase 5 step 5.4a: reports (PHASE5_PLAN.md 3.3, D25 A). A script can't read another faction's
+// globals (ch15-17), so every faction sends its own conflict totals once a minute, in war and in
+// peace, and the player's script keeps the latest value per faction ID in CT_ER<item><ID>.
+// Visible in the save only; the display is step 5.4b.
+// Forms, all from probe P3 (in-game 2026-12-18: 7 of 7 and 9 of 9 AI senders reached the player
+// with their values): throw "name" PARM x PARM SelfID globally, and
+// on each "name" ->(string A) ->(int B) Block(A, B) (removed probe file, commit 906b150, lines 32
+// and 64). Here both values are ints; ->(int X) is the capture P3 ran for SenderID.
+// ASSUMPTION A31 (review, 2026-12-19): the PARMs reach the captures by position. P3 sent a string
+// then an int, so it couldn't tell position from type; the 5.4a test checks that slot <ID> holds
+// faction <ID>'s own figures.
+// GLOBALLY also reaches the sender's own script (ch16), so the receiver ignores its own reports,
+// and only the player's script stores anything (SelfID==PlayerID, as for the popup).
+// ASSUMPTION A28: one faction's 5 throws in a tick are handled in order; "CT_RN" goes last, so a
+// mixed batch can only look like a new conflict (the 5.4b display rule). ASSUMPTION A27: IDs 0-9.
+// ---------------------------------------------------------------------------------------------
+
+// 1 if this script should store a report from faction ID: only the player's, never its own.
+BLOCK int CT_KeepReport(int ID)
+  def int R = 0
+  if (SelfID==PlayerID)
+    if (ID!=SelfID)
+      R = 1
+    end
+  end
+  return R
+END
+
+// Stores a "CT_RU" report (units lost) from faction ID. Generated: one IF per ID 0-9.
+BLOCK CT_GotRU(int ID, int V)
+  if (CT_KeepReport(ID)==1)
+    if (ID==0)
+      CT_ERU0 = V
+    end
+    if (ID==1)
+      CT_ERU1 = V
+    end
+    if (ID==2)
+      CT_ERU2 = V
+    end
+    if (ID==3)
+      CT_ERU3 = V
+    end
+    if (ID==4)
+      CT_ERU4 = V
+    end
+    if (ID==5)
+      CT_ERU5 = V
+    end
+    if (ID==6)
+      CT_ERU6 = V
+    end
+    if (ID==7)
+      CT_ERU7 = V
+    end
+    if (ID==8)
+      CT_ERU8 = V
+    end
+    if (ID==9)
+      CT_ERU9 = V
+    end
+  end
+END
+
+// Stores a "CT_RB" report (buildings lost) from faction ID. Generated: one IF per ID 0-9.
+BLOCK CT_GotRB(int ID, int V)
+  if (CT_KeepReport(ID)==1)
+    if (ID==0)
+      CT_ERB0 = V
+    end
+    if (ID==1)
+      CT_ERB1 = V
+    end
+    if (ID==2)
+      CT_ERB2 = V
+    end
+    if (ID==3)
+      CT_ERB3 = V
+    end
+    if (ID==4)
+      CT_ERB4 = V
+    end
+    if (ID==5)
+      CT_ERB5 = V
+    end
+    if (ID==6)
+      CT_ERB6 = V
+    end
+    if (ID==7)
+      CT_ERB7 = V
+    end
+    if (ID==8)
+      CT_ERB8 = V
+    end
+    if (ID==9)
+      CT_ERB9 = V
+    end
+  end
+END
+
+// Stores a "CT_RC" report (cities lost) from faction ID. Generated: one IF per ID 0-9.
+BLOCK CT_GotRC(int ID, int V)
+  if (CT_KeepReport(ID)==1)
+    if (ID==0)
+      CT_ERC0 = V
+    end
+    if (ID==1)
+      CT_ERC1 = V
+    end
+    if (ID==2)
+      CT_ERC2 = V
+    end
+    if (ID==3)
+      CT_ERC3 = V
+    end
+    if (ID==4)
+      CT_ERC4 = V
+    end
+    if (ID==5)
+      CT_ERC5 = V
+    end
+    if (ID==6)
+      CT_ERC6 = V
+    end
+    if (ID==7)
+      CT_ERC7 = V
+    end
+    if (ID==8)
+      CT_ERC8 = V
+    end
+    if (ID==9)
+      CT_ERC9 = V
+    end
+  end
+END
+
+// Stores a "CT_RW" report (warheads launched) from faction ID. Generated: one IF per ID 0-9.
+BLOCK CT_GotRW(int ID, int V)
+  if (CT_KeepReport(ID)==1)
+    if (ID==0)
+      CT_ERW0 = V
+    end
+    if (ID==1)
+      CT_ERW1 = V
+    end
+    if (ID==2)
+      CT_ERW2 = V
+    end
+    if (ID==3)
+      CT_ERW3 = V
+    end
+    if (ID==4)
+      CT_ERW4 = V
+    end
+    if (ID==5)
+      CT_ERW5 = V
+    end
+    if (ID==6)
+      CT_ERW6 = V
+    end
+    if (ID==7)
+      CT_ERW7 = V
+    end
+    if (ID==8)
+      CT_ERW8 = V
+    end
+    if (ID==9)
+      CT_ERW9 = V
+    end
+  end
+END
+
+// Stores a "CT_RN" report (conflict number) from faction ID. Generated: one IF per ID 0-9.
+BLOCK CT_GotRN(int ID, int V)
+  if (CT_KeepReport(ID)==1)
+    if (ID==0)
+      CT_ERN0 = V
+    end
+    if (ID==1)
+      CT_ERN1 = V
+    end
+    if (ID==2)
+      CT_ERN2 = V
+    end
+    if (ID==3)
+      CT_ERN3 = V
+    end
+    if (ID==4)
+      CT_ERN4 = V
+    end
+    if (ID==5)
+      CT_ERN5 = V
+    end
+    if (ID==6)
+      CT_ERN6 = V
+    end
+    if (ID==7)
+      CT_ERN7 = V
+    end
+    if (ID==8)
+      CT_ERN8 = V
+    end
+    if (ID==9)
+      CT_ERN9 = V
+    end
+  end
+END
+
+// Sends this faction's 5 reports. Units, buildings and warheads are the gated counters (step
+// 5.3a), so in peace they hold the last war's totals; cities is the conflict value (CT_WarCities,
+// clamped at 0). CT_ConflictNo is sent LAST (A28). Values go through local ints first, the form
+// that already works in the popup. Called from CT_Heartbeat after the city recount (3.2 order).
+BLOCK CT_SendReports()
+  def int U = CT_UnitsLost
+  def int B = CT_BuildingsLost
+  def int C = CT_WarCities()
+  def int W = CT_WarheadsLaunched
+  def int N = CT_ConflictNo
+  throw "CT_RU" PARM SelfID PARM U globally
+  throw "CT_RB" PARM SelfID PARM B globally
+  throw "CT_RC" PARM SelfID PARM C globally
+  throw "CT_RW" PARM SelfID PARM W globally
+  throw "CT_RN" PARM SelfID PARM N globally
+END
+
+// Registers the 5 receivers in every faction (the handlers keep only the player's; PlayerID at
+// game start is unverified, A29). Called from CT_FactionStart(), after CT_WarSetup (D27).
+BLOCK CT_ReportSetup()
+  on each "CT_RU" ->(int ID) ->(int V) CT_GotRU(ID, V)
+  on each "CT_RB" ->(int ID) ->(int V) CT_GotRB(ID, V)
+  on each "CT_RC" ->(int ID) ->(int V) CT_GotRC(ID, V)
+  on each "CT_RW" ->(int ID) ->(int V) CT_GotRW(ID, V)
+  on each "CT_RN" ->(int ID) ->(int V) CT_GotRN(ID, V)
+END
+
 // TEMPORARY Phase 2 test display (D10), hardcoded English; the real display is Phase 6.
 // Phase 4 adds population lost, in raw people (D18), between the losses and the launches.
 // Local def int from a block call with SelfID: Scenario/Main/Main-10/EVENTS/United States.txt:70
@@ -1849,10 +2085,12 @@ END
 // Phase 4: the city recount runs first, for EVERY faction (AI factions count too), so the popup
 // shows the fresh value (D22).
 // Phase 5: CT_CheckWar() runs first, for every faction, and is how a conflict's END is seen
-// (D23 amended). Order from PHASE5_PLAN.md 3.2: CheckWar, the city recount, then the popup.
+// (D23 amended). Order from PHASE5_PLAN.md 3.2: CheckWar, the city recount, the reports (5.4a,
+// every faction), then the popup.
 BLOCK CT_Heartbeat()
   CT_CheckWar()
   CT_RecountCities()
+  CT_SendReports()
   if (SelfID==PlayerID)
     CT_ShowLosses()
   end
@@ -1881,7 +2119,7 @@ END
 // It is defined in CommonAI.txt, which each faction file USEs before this file, so it is read
 // first (ch15). Order kept from the old layout: the AI events first (FOR AI came before FOR
 // BOTH), then this mod's setups in their old order. CT_CitySetup stays after CT_LossSetup, and
-// CT_WarSetup (Phase 5) comes last, after CT_CitySetup (PHASE5_PLAN.md 3.2).
+// CT_WarSetup (Phase 5) comes after CT_CitySetup (PHASE5_PLAN.md 3.2), then CT_ReportSetup (5.4a).
 // int != : Scenario/LIB/Invasion.txt:101 (0!=Leader); != on strings: Main-4/EVENTS/Soviet Union.txt:143.
 BLOCK CT_FactionStart()
   if (SelfID!=PlayerID)
@@ -1892,4 +2130,5 @@ BLOCK CT_FactionStart()
   CT_LaunchSetup()
   CT_CitySetup()
   CT_WarSetup()
+  CT_ReportSetup()
 END

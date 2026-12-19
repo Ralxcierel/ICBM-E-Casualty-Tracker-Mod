@@ -280,7 +280,11 @@ Cities and population are not touched by 5.3a (see 5.3b): they still show whole-
 4. Wait more than a minute after "at peace" (A30), then start a second war: cities and population start again from 0.
 I check `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar` in the saves against `CT_CitiesLost` and the city populations in the save, as in the 4.2 check.
 
-**5.4a:** after a war starts, save, then reload and wait a minute and save again. I check that the player's stored reports match each faction's own `CT_` values in the save, allowing for up to a minute of lag.
+**5.4a** (new Conquest game as North America; nothing changes on screen in this step):
+1. Save once at peace after the first two minutes (reports can lag by a minute): every active faction's reports are already stored (all 0, or the faction's own figures if it is fighting someone else).
+2. Start a war, fight a few minutes, then save. Reload that save, wait a minute or two, then save again.
+3. Optional: let AI factions fight each other (or wait for one to), then save.
+I check that the player's `CT_ER<item><ID>` values match each faction's own `CT_UnitsLost`, `CT_BuildingsLost`, cities, `CT_WarheadsLaunched` and `CT_ConflictNo` in the save, allowing for up to a minute of lag, that slot `<ID>` holds faction `<ID>`'s own figures (A31: the two PARMs are matched by position, untested for two ints), and that no other faction stores any.
 
 **5.4b:** in a war, the popup shows the enemy's units, buildings, cities, population and warheads. I check them against the save. If possible:
 - fight two enemies, one of them already at war with someone else
@@ -313,6 +317,7 @@ I check `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar` in the sav
 - **[ASSUMPTION A26]** All factions' minute timers fire in the same tick, in an unknown order. The design doesn't depend on that order.
 - **[ASSUMPTION A27]** Faction IDs run 0-9 on this map.
 - **[ASSUMPTION A30]** (step 5.2 review) A ceasefire and a new war within the same minute are merged into one conflict, because the end is seen only by the minute timer. Fixing it needs saved per-enemy state. **Accepted as a known limit by the developer (2026-12-19).**
+- **[ASSUMPTION A31]** (step 5.4a review) A throw's two PARMs reach the `->( )` captures by position. P3 sent a string and an int, so it couldn't tell position from type. The 5.4a test checks it.
 - **[ASSUMPTION A28]** A faction's 5 reports in a tick arrive in order. `CT_RN` is sent last, so a mixed batch stays safe.
 - **Carried to Phase 6:** live display vs. end-of-war summary only, or both. Phase 5 builds both in temporary form, so either choice works.
 
