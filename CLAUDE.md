@@ -114,6 +114,15 @@ The site is unofficial. When it disagrees with the shipped game files, **the gam
 - **Q5** (2026-12-18) EMP weapons count (follows from D16). Chemical and biological weapons stay out (CLAUDE.md scope: nuclear warheads).
 - **Testing saves** (developer, 2026-12-18) Every test uses a new game. Older saves are not needed, so test steps carry no save-incompatibility warnings.
 
+## Decisions made (2026-12-18, Phase 4 plan approved as written)
+
+- **D18** The temporary popup shows population lost as raw people; rounding is Phase 6.
+- **D19** A city is lost when `POPULATION_PERCENT` < 10, plus any city whose region is removed from the game (counted as original cities at start minus those still found).
+- **D20** No per-enemy attribution in Phase 4; revisit in Phase 5.
+- **D21** Original cities are found by a per-minute `Select CITIES` + `REGION_ORIGINAL_OWNER(REGION_ID(C))==SelfID` recount; only one int per faction (`CT_OrigCities`, start count) is saved.
+- **D22** The city recount runs on the existing 1-minute timer.
+- **Q7** A captured-then-destroyed city is a loss for its original owner.
+
 ## Commands
 
 There's no build step. Edit text files, then load the game with the mod enabled.

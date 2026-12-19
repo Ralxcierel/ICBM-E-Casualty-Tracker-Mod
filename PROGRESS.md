@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 3 SIGNED OFF by the developer (2026-12-18). All steps (3.1, 3.1b, 3.2, 3.3) tested and committed. Phase 4 (population lost, plus cities lost per D11) NOT started: it needs the developer's go-ahead to begin planning, and plan approval before any code.**
+**Phase 3 SIGNED OFF by the developer (2026-12-18). All steps (3.1, 3.1b, 3.2, 3.3) tested and committed. Phase 4 plan (`PHASE4_PLAN.md`) APPROVED as written (2026-12-18) after 3 independent review rounds; D18-D22 and Q7 take the recommendations (CLAUDE.md). Step 4.1 (probe P11) NOT started: awaiting go-ahead. No Phase 4 code.**
 - **3.3 test (new Conquest game; player = North America):**
   - SAVE1 "ready": player 0. Sub-Saharan Africa (AI) had already launched `6x500kt_MRBM` 2 times (total 2): AI launches count by type.
   - SAVE2 "n asat fired": `Nuclear_ASAT` 1, total 1 (counted once, so D17 holds).
@@ -180,7 +180,7 @@ Review history:
   - **PlayerID PASS:** messages showed only for the player.
   - **P4 PASS.**
   - **P6:** Conquest and Standoff PASS.
-  - **P5:** POPULATION follows territory both ways (Central/South Asia 226.6M POPULATION vs 218.8M ORIGINAL after gaining land; Asia Pacific 154.8M vs 162.7M after losing land). ORIGINAL_POPULATION moves only with deaths in a faction's starting territory, including regions now held by someone else. **Use ORIGINAL_POPULATION (vs INITIAL_ORIGINAL_POPULATION) for population lost.**
+  - **P5:** POPULATION follows territory both ways (Central/South Asia 226.6M POPULATION vs 218.8M ORIGINAL after gaining land; Asia Pacific 154.8M vs 162.7M after losing land). ORIGINAL_POPULATION ignored the captures. (That it still counts deaths in starting regions now held by someone else is the ch17 definition, not observed; PHASE4_PLAN 4.2 checks it.) **Use ORIGINAL_POPULATION (vs INITIAL_ORIGINAL_POPULATION) for population lost.**
   - Message popups: closing one is fine; the next minute shows a new one.
 - **Rules learned for Phase 2+:**
   1. Define blocks above their callers.
@@ -196,4 +196,4 @@ Review history:
 
 ## Next step
 Next session: read this file first. Then
-1. On the developer's go-ahead: write `PHASE4_PLAN.md` (population lost per faction from `ORIGINAL_POPULATION` vs `INITIAL_ORIGINAL_POPULATION`, see the P5 notes; cities lost, D11) with [DECISION]/[ASSUMPTION]/[QUESTION] items, and stop for approval. No Phase 4 code before approval.
+1. On the developer's go-ahead: step 4.1, probe P11 (PHASE4_PLAN.md section 4). Review loop, then the 4.1 test checklist (section 5).
