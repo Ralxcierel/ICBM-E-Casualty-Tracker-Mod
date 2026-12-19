@@ -271,9 +271,14 @@ I read the values and the `Relations` / `CeaseFire` rows from the saves.
 3. After the ceasefire, once the popup shows "at peace" (up to a minute later, D23 amended), they stop moving and keep the war's totals. A hit after that isn't counted (A24). Save then, and again a few minutes later.
 4. **Wait more than a minute after the popup shows "at peace"** (A30), then start a second war: it starts again from 0.
 5. Check that the first strike of a war is counted. If a first hit or launch could ever come before the war-start event, the gate would drop it.
-Cities and population are not touched by this step (5.3b): they still show whole-game values.
+Cities and population are not touched by 5.3a (see 5.3b): they still show whole-game values.
 
-**5.3b:** population and cities lost start from 0 in the war, stop moving after the ceasefire, and start from 0 again in a second war.
+**5.3b** (new Conquest game as North America; save after each step):
+1. Before any war, nuke your own land: the popup keeps "cities 0" and "population lost 0".
+2. Declare war: cities and population lost start from 0. Strike the enemy and take some hits, ideally a city of yours pushed under 10%.
+3. Ceasefire: once the popup shows "at peace" (up to a minute later), cities and population stop moving and show the war's figures. Nuke your own land again: they don't change. Save, reload that save, wait a minute: the frozen figures are the same.
+4. Wait more than a minute after "at peace" (A30), then start a second war: cities and population start again from 0.
+I check `CT_PopBase`, `CT_CitiesBase`, `CT_PopWar` and `CT_CitiesWar` in the saves against `CT_CitiesLost` and the city populations in the save, as in the 4.2 check.
 
 **5.4a:** after a war starts, save, then reload and wait a minute and save again. I check that the player's stored reports match each faction's own `CT_` values in the save, allowing for up to a minute of lag.
 

@@ -208,6 +208,12 @@ def int CT_InConflict = 0    // 1 while this faction is at war with anyone, else
 def int CT_ConflictNo = 0    // conflicts started so far: 1 in the first war, 2 in the next ...
 def int CT_ConflictStart = 0 // CURRENT_TICK when the current or last conflict started
 def int CT_ConflictEnd = 0   // CURRENT_TICK when the last conflict ended (0 while one runs)
+// Phase 5 step 5.3b (PHASE5_PLAN.md 3.2, D24 A): population and cities are readings since game
+// start, so they use a baseline taken at conflict start and are frozen at conflict end.
+def int CT_PopBase = 0       // CT_PopulationLost(SelfID) when the current or last conflict started
+def int CT_CitiesBase = 0    // CT_CitiesLost when the current or last conflict started
+def int CT_PopWar = 0        // population lost in the last conflict, frozen at its end
+def int CT_CitiesWar = 0     // cities lost in the last conflict, frozen at its end
 
 USE "Maps/EarthRRUltraV3.Virtual/Events/CommonAI.txt"
 USE "Maps/Events/CasualtyTracker.txt"
